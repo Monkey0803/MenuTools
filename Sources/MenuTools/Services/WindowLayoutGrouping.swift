@@ -23,7 +23,7 @@ enum WindowLayoutGroup: String, CaseIterable, Identifiable, Sendable {
         case .sixths: return "rectangle.grid.3x2"
         case .display: return "display.2"
         case .nudge: return "arrow.up.and.down.and.arrow.left.and.right"
-        case .stash: return "arrow.left.to.line"
+        case .stash: return "display.2"
         }
     }
 

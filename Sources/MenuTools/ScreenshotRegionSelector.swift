@@ -210,7 +210,7 @@ final class ScreenshotRegionSelector {
         case .mouseMoved, .toggleWindowMode:
             let title: String
             if model.isWindowMode {
-                title = model.highlightedWindow?.displayName ?? L("screenshot.windowSelection.move")
+                title = model.highlightedWindow.map { ProviderNeutralAppName.redactedText($0.displayName) } ?? L("screenshot.windowSelection.move")
             } else {
                 title = L("screenshot.region.move")
             }

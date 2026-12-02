@@ -274,7 +274,7 @@
 | 项目 | 当前状态 |
 |---|---|
 | 锁定屏幕、启动器、截屏权限 | 已分别随 P0-2、P1-5、P0-4 修复；`TODO.md` 与 README 现描述的是修复后行为 |
-| Wi-Fi 名称 | 仍待真实无定位权限场景验证；当前 `NetworkStatusService` 使用 `ssid()`，为空时界面回退显示接口名，不能保证始终显示网络名称 |
+| Wi-Fi 名称 | 2026-09-29 在定位状态 `notDetermined` 的独立 Swift 进程中实测：Wi-Fi 接口存在，但 CoreWLAN `ssid()` 返回 `nil`；README 与 `TODO.md` 已改为“有名称时显示名称，否则显示接口名”。独立进程不能代表 MenuTools 的 TCC 授权状态，应用内无定位权限的真实界面仍待验收 |
 | 温度读数 | `TODO.md` 已改为可选只读温度读数；AppleSMC 不可用时隐藏。2026-09-29 运行 `swift Scripts/test_smc_temperature.swift` 返回 `UNSUPPORTED`（退出码 2，所有候选键不可读），当前机器无法验收温度数值 |
 | Finder 右键验收链接 | README 已改为指向现有的 `docs/ops-guide.md`，不再链接不存在的文件 |
 | 操作日志路径 | README 与 `docs/ops-guide.md` 已改为当前配置目录 `MenuTools/operations.log`；自签名默认路径由健康检查页可打开 |

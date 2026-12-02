@@ -84,7 +84,7 @@ struct AppVolumeCard: View {
             if let errorMessage = service.errorMessage {
                 Text(errorMessage)
                     .font(.caption2)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(.primary)
                     .lineLimit(2)
             }
         }
@@ -248,7 +248,7 @@ struct AppVolumeQuickAccessView: View {
             if service.protectedSourceHint {
                 Label(L("volume.protectedSource.hint"), systemImage: "exclamationmark.triangle.fill")
                     .font(.caption2)
-                    .foregroundStyle(.orange)
+                    .labelStyle(ReadableStatusLabelStyle(tint: .orange))
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -277,7 +277,7 @@ struct AppVolumeQuickAccessView: View {
             if let errorMessage = service.errorMessage {
                 Text(errorMessage)
                     .font(.caption2)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(.primary)
                     .lineLimit(2)
             }
 
@@ -495,7 +495,7 @@ struct AppVolumeSettingsView: View {
                         meetingCheck.isReady ? L("volume.meeting.ready") : L("volume.meeting.attention"),
                         systemImage: meetingCheck.isReady ? "checkmark.circle.fill" : "exclamationmark.triangle.fill"
                     )
-                    .foregroundStyle(meetingCheck.isReady ? .green : .orange)
+                    .labelStyle(ReadableStatusLabelStyle(tint: meetingCheck.isReady ? .green : .orange))
                 }
                 } header: {
                     Label(L("volume.input.monitor.title"), systemImage: "waveform.badge.mic")
@@ -546,7 +546,7 @@ struct AppVolumeSettingsView: View {
                             }
                             if preset.needsCoverageUpgrade {
                                 Label(L("volume.preset.coverageHint"), systemImage: "exclamationmark.triangle")
-                                    .foregroundStyle(.orange)
+                                    .labelStyle(ReadableStatusLabelStyle(tint: .orange))
                             }
                         }
                         .font(.caption2)
@@ -569,7 +569,7 @@ struct AppVolumeSettingsView: View {
                 if let presetTransferMessage {
                     Text(presetTransferMessage)
                         .font(.caption)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(.primary)
                 }
                 Picker(L("volume.preset.bindToOutput"), selection: Binding(
                     get: { service.boundPresetID(forOutputDeviceUID: service.output.deviceUID) },
@@ -662,7 +662,7 @@ struct AppVolumeSettingsView: View {
                             if execution.revertedAt != nil {
                                 Text(L("volume.automation.reverted"))
                                     .font(.caption)
-                                    .foregroundStyle(.orange)
+                                    .foregroundStyle(.primary)
                             }
                         }
                     }
@@ -676,7 +676,7 @@ struct AppVolumeSettingsView: View {
             if let errorMessage = service.errorMessage {
                 Section {
                     Text(errorMessage)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(.primary)
                 }
             }
 
@@ -753,7 +753,7 @@ struct AppVolumeSettingsView: View {
                 if let error = presetSync.lastError {
                     Text(error)
                         .font(.caption)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(.primary)
                 }
 
                 if !presetSyncConflictCopies.isEmpty {
@@ -762,7 +762,7 @@ struct AppVolumeSettingsView: View {
                             L("volume.presetSync.conflict", presetSyncConflictCopies.count),
                             systemImage: "exclamationmark.triangle"
                         )
-                        .foregroundStyle(.orange)
+                        .labelStyle(ReadableStatusLabelStyle(tint: .orange))
                         Button(L("volume.presetSync.reveal")) {
                             NSWorkspace.shared.activateFileViewerSelecting(presetSyncConflictCopies)
                         }
@@ -806,7 +806,7 @@ struct AppVolumeSettingsView: View {
                     LabeledContent(L("volume.permission.status")) {
                         HStack(spacing: 8) {
                             Text(L("volume.permission.denied"))
-                                .foregroundStyle(.orange)
+                                .foregroundStyle(.primary)
                             Button(L("volume.openSettings"), action: openSystemSettings)
                         }
                     }
@@ -818,7 +818,7 @@ struct AppVolumeSettingsView: View {
                 } else {
                     LabeledContent(L("volume.permission.status")) {
                         Label(L("volume.permission.authorized"), systemImage: "checkmark.circle.fill")
-                            .foregroundStyle(.green)
+                            .labelStyle(ReadableStatusLabelStyle(tint: .green))
                     }
                 }
 
@@ -831,7 +831,7 @@ struct AppVolumeSettingsView: View {
                     LabeledContent(L("volume.shortcut")) {
                         HStack(spacing: 8) {
                             Label(L("shortcut.permission"), systemImage: "exclamationmark.triangle.fill")
-                                .foregroundStyle(.orange)
+                                .labelStyle(ReadableStatusLabelStyle(tint: .orange))
                             Button(L("shortcut.openPermission"), action: openAccessibilitySettings)
                         }
                     }
@@ -876,7 +876,7 @@ struct AppVolumeSettingsView: View {
                 LabeledContent(L("volume.notification.permission.title")) {
                     HStack(spacing: 8) {
                         Text(L(service.notificationPermission.titleKey))
-                            .foregroundStyle(service.notificationPermission == .denied ? .orange : .secondary)
+                            .foregroundStyle(service.notificationPermission == .denied ? .primary : .secondary)
                         if service.notificationPermission != .authorized {
                             Button(L("volume.notification.openSettings"), action: openSystemSettings)
                         }
@@ -927,7 +927,7 @@ struct AppVolumeSettingsView: View {
                 if let warning = service.hearingWarningMessage {
                     HStack {
                         Label(warning, systemImage: "ear.trianglebadge.exclamationmark")
-                            .foregroundStyle(.orange)
+                            .labelStyle(ReadableStatusLabelStyle(tint: .orange))
                         Spacer()
                         Button(L("common.gotIt"), action: service.dismissHearingWarning)
                     }
@@ -1132,7 +1132,7 @@ struct AppVolumeSettingsView: View {
             if let shortcutError {
                 Text(shortcutError)
                     .font(.caption2)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(.primary)
                     .offset(y: 16)
             }
         }
@@ -1183,7 +1183,7 @@ struct AppVolumeSettingsView: View {
                 TextField(L("volume.preset.name"), text: $presetDraft.name)
                 Menu(L("volume.preset.includesApps", presetDraft.appIdentifiers.isEmpty ? service.sessions.count : presetDraft.appIdentifiers.count)) {
                     ForEach(service.sessions) { session in
-                        Toggle(session.displayName, isOn: draftIncludesAppsBinding(session))
+                        Toggle(ProviderNeutralAppName.displayName(session.displayName, bundleIdentifier: session.rootBundleID), isOn: draftIncludesAppsBinding(session))
                     }
                 }
                 Button(L("volume.preset.save")) {
@@ -1388,6 +1388,8 @@ private struct SystemOutputVolumeRow: View {
                     .frame(width: compact ? 18 : 24)
             }
             .buttonStyle(.plain)
+            .focusable(false)
+            .focusEffectDisabled()
             .foregroundStyle(service.output.isMuted ? Color.orange : Color.secondary)
             .disabled(!service.output.canSetMute)
             .accessibilityLabel(L("volume.mute"))
@@ -1572,7 +1574,7 @@ private struct AppVolumeRow: View {
                 compactControls
             } else {
                 HStack(spacing: 5) {
-                    Text(session.displayName)
+                    Text(ProviderNeutralAppName.displayName(session.displayName, bundleIdentifier: session.rootBundleID))
                         .font(.caption)
                         .lineLimit(1)
                     if session.isRunningOutput {
@@ -1594,7 +1596,7 @@ private struct AppVolumeRow: View {
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(session.isFavorite ? .yellow : .secondary)
-                    .accessibilityLabel(L("volume.favorite", session.displayName))
+                    .accessibilityLabel(L("volume.favorite", ProviderNeutralAppName.displayName(session.displayName, bundleIdentifier: session.rootBundleID)))
                     Menu {
                         ForEach(AppVolumeAppGroup.allCases, id: \.self) { group in
                             Button(L(group.titleKey)) {
@@ -1634,7 +1636,7 @@ private struct AppVolumeRow: View {
                     service.setVolumeAdjustmentActive(editing)
                 })
                 .disabled(!AppVolumeRowInteractionPolicy.canAdjust(isEnabled: service.isEnabled))
-                .accessibilityLabel(L("volume.app", session.displayName))
+                .accessibilityLabel(L("volume.app", ProviderNeutralAppName.displayName(session.displayName, bundleIdentifier: session.rootBundleID)))
             }
 
             Button {
@@ -1650,7 +1652,7 @@ private struct AppVolumeRow: View {
             .buttonStyle(.plain)
             .foregroundStyle(session.volume == 0 ? .orange : .secondary)
             .disabled(!AppVolumeRowInteractionPolicy.canAdjust(isEnabled: service.isEnabled))
-            .accessibilityLabel(L("volume.muteApp", session.displayName))
+            .accessibilityLabel(L("volume.muteApp", ProviderNeutralAppName.displayName(session.displayName, bundleIdentifier: session.rootBundleID)))
 
             Text("\(Int((session.volume * 100).rounded()))%")
                 .font(.caption2.monospacedDigit())
@@ -1664,9 +1666,9 @@ private struct AppVolumeRow: View {
                         .frame(width: 36)
                     Text("P\(Int((session.meter.peak * 100).rounded())) R\(Int((session.meter.rms * 100).rounded()))")
                         .font(.system(size: 8, design: .monospaced))
-                        .foregroundStyle(session.meter.isClipping ? .red : .secondary)
+                        .foregroundStyle(session.meter.isClipping ? .primary : .secondary)
                 }
-                .accessibilityLabel(L("volume.accessibility.meter", session.displayName))
+                .accessibilityLabel(L("volume.accessibility.meter", ProviderNeutralAppName.displayName(session.displayName, bundleIdentifier: session.rootBundleID)))
 
                 Image(systemName: routeStatusSymbol)
                     .font(.caption2)
@@ -1697,7 +1699,7 @@ private struct AppVolumeRow: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)
-                .accessibilityLabel(L("volume.resetApp", session.displayName))
+                .accessibilityLabel(L("volume.resetApp", ProviderNeutralAppName.displayName(session.displayName, bundleIdentifier: session.rootBundleID)))
             }
         }
     }
@@ -1705,7 +1707,7 @@ private struct AppVolumeRow: View {
     private var compactControls: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 5) {
-                Text(session.displayName)
+                Text(ProviderNeutralAppName.displayName(session.displayName, bundleIdentifier: session.rootBundleID))
                     .font(.caption2)
                     .lineLimit(1)
                 if session.isRunningOutput {
@@ -1744,7 +1746,7 @@ private struct AppVolumeRow: View {
                 service.setVolumeAdjustmentActive(editing)
             })
             .disabled(!AppVolumeRowInteractionPolicy.canAdjust(isEnabled: service.isEnabled))
-            .accessibilityLabel(L("volume.app", session.displayName))
+            .accessibilityLabel(L("volume.app", ProviderNeutralAppName.displayName(session.displayName, bundleIdentifier: session.rootBundleID)))
         }
     }
 
@@ -1950,7 +1952,7 @@ private struct AppVolumeEqualizerEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label(session?.displayName ?? L("volume.equalizer"), systemImage: "slider.vertical.3")
+                Label(session.map { ProviderNeutralAppName.displayName($0.displayName, bundleIdentifier: $0.rootBundleID) } ?? L("volume.equalizer"), systemImage: "slider.vertical.3")
                     .font(.headline)
                 Spacer()
                 AppVolumeEqualizerToggle(

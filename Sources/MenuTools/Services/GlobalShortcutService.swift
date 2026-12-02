@@ -114,6 +114,7 @@ enum GlobalShortcutError: LocalizedError, Equatable {
     case clipboardConflict
     case appVolumeConflict
     case translationConflict
+    case textActionsConflict
 
     var errorDescription: String? {
         switch self {
@@ -137,6 +138,8 @@ enum GlobalShortcutError: LocalizedError, Equatable {
             return L("shortcut.error.conflict", L("settings.tab.volume"))
         case .translationConflict:
             return L("shortcut.error.conflict", L("settings.tab.translation"))
+        case .textActionsConflict:
+            return L("shortcut.error.conflict", L("textAction.title"))
         }
     }
 }
@@ -259,6 +262,8 @@ final class GlobalShortcutService {
             throw GlobalShortcutError.clipboardConflict
         case .appVolume:
             throw GlobalShortcutError.appVolumeConflict
+        case .textActions:
+            throw GlobalShortcutError.textActionsConflict
         case .translation:
             throw GlobalShortcutError.translationConflict
         case nil:

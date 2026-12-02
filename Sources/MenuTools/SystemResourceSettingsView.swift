@@ -600,7 +600,7 @@ struct SystemResourceSettingsView: View {
             LabeledContent(L("resource.alert.permission")) {
                 HStack(spacing: 8) {
                     Text(L(resource.notificationPermission.titleKey))
-                        .foregroundStyle(resource.notificationPermission == .denied ? .orange : .secondary)
+                        .foregroundStyle(resource.notificationPermission == .denied ? .primary : .secondary)
                     if resource.notificationPermission != .authorized {
                         Button(L("resource.alert.openSettings"), action: openNotificationSettings)
                     }

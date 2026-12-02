@@ -1,5 +1,13 @@
 import Foundation
 
+/// 仅用于菜单快照和命令形状校验；实际文件类型由宿主在写入前重新检查。
+enum RightClickQuarantineTarget {
+    static func isSupportedName(_ path: String) -> Bool {
+        let name = (path as NSString).lastPathComponent.lowercased()
+        return name.hasSuffix(".app") || name.hasSuffix(".pkg") || name.hasSuffix(".dmg")
+    }
+}
+
 struct RightClickSelection: Equatable, Sendable {
     var path: String
     var isDirectory: Bool
@@ -69,6 +77,8 @@ enum RightClickMenuPolicy {
             case .copyDirectoryListing: return selection.count == 1 && selection[0].isDirectory
             case .checksum: return filesOnly
             case .verifyChecksum: return filesOnly && selection.count == 1
+            case .removeQuarantine:
+                return selection.count == 1 && RightClickQuarantineTarget.isSupportedName(selection[0].path)
             case .copyCurrentRelativePath: return hasSelection && !(context.directoryPath?.isEmpty ?? true)
             case .copyGitRelativePath: return hasSelection
             case .copyFilename, .copyFilenameWithoutExtension, .copyAbsolutePath, .copyRelativePath,

@@ -63,6 +63,15 @@ enum BuiltInPluginCatalog {
                 category: .system,
                 symbol: "internaldrive.fill"
             ),
+            // macOS 27 的菜单栏图标整理：隐藏/显示按 App 分组，隐藏方式可用系统开关或私有断言。
+            registration(
+                id: .menuBarOrganizer,
+                category: .system,
+                symbol: "menubar.rectangle",
+                permissions: [.accessibility],
+                start: { MenuBarOrganizerService.shared.start() },
+                stop: { MenuBarOrganizerService.shared.stop() }
+            ),
             registration(
                 id: .networkTraffic,
                 category: .system,
@@ -85,6 +94,15 @@ enum BuiltInPluginCatalog {
                     ClipboardHistoryService.shared.stopMonitoring()
                     ClipboardAutoSyncService.shared.stop()
                 }
+            ),
+            registration(
+                id: .textActions,
+                category: .productivity,
+                symbol: "text.cursor",
+                permissions: [.accessibility],
+                defaultEnabled: false,
+                start: { TextActionService.shared.start() },
+                stop: { TextActionService.shared.stop() }
             ),
             registration(
                 id: .translation,
@@ -187,6 +205,7 @@ enum BuiltInPluginCatalog {
         symbol: String,
         permissions: Set<BuiltInPluginPermission> = [],
         dependencies: Set<BuiltInPluginID> = [],
+        defaultEnabled: Bool = true,
         start: @escaping @MainActor () throws -> Void = {},
         stop: @escaping @MainActor () -> Void = {}
     ) -> BuiltInPluginRegistration {
@@ -199,7 +218,7 @@ enum BuiltInPluginCatalog {
                 symbol: symbol,
                 requiredPermissions: permissions,
                 dependencies: dependencies,
-                defaultEnabled: true
+                defaultEnabled: defaultEnabled
             ),
             runtime: ClosureBuiltInPluginRuntime(start: start, stop: stop)
         )

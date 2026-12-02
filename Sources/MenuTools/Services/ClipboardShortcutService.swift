@@ -52,6 +52,7 @@ enum ClipboardShortcutError: LocalizedError, Equatable {
     case screenshotConflict
     case appVolumeConflict
     case translationConflict
+    case textActionsConflict
 
     var errorDescription: String? {
         switch self {
@@ -80,6 +81,8 @@ enum ClipboardShortcutError: LocalizedError, Equatable {
             return L("shortcut.error.conflict", L("settings.tab.volume"))
         case .translationConflict:
             return L("shortcut.error.conflict", L("settings.tab.translation"))
+        case .textActionsConflict:
+            return L("shortcut.error.conflict", L("textAction.title"))
         }
     }
 }
@@ -297,6 +300,8 @@ final class ClipboardShortcutService {
             throw ClipboardShortcutError.screenshotConflict
         case .appVolume:
             throw ClipboardShortcutError.appVolumeConflict
+        case .textActions:
+            throw ClipboardShortcutError.textActionsConflict
         case .translation:
             throw ClipboardShortcutError.translationConflict
         case .clipboard, nil:

@@ -207,3 +207,16 @@ func rightClickConfigCarriesLanguage() throws {
     unknown.language = "klingon"
     #expect(unknown.sanitized().language == nil)
 }
+
+@Test("App Group 不可写时宿主与沙盒扩展使用同一个真实用户目录的通道令牌")
+func rightClickChannelUsesRealHomeOutsideAppGroup() {
+    let realHome = URL(fileURLWithPath: "/Users/example")
+    let group = URL(fileURLWithPath: "/Users/example/Library/Group Containers/group.com.qoder.menutools")
+    let expected = realHome.appendingPathComponent("Library/Application Support", isDirectory: true)
+    #expect(RightClickChannelSecret.sharedBaseDirectory(
+        groupContainer: group, groupWritable: false, realHome: realHome
+    ) == expected)
+    #expect(RightClickChannelSecret.sharedBaseDirectory(
+        groupContainer: group, groupWritable: true, realHome: realHome
+    ) == group)
+}

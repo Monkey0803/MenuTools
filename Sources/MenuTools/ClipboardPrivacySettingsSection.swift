@@ -238,13 +238,13 @@ struct ClipboardPrivacySettingsSection: View {
             if let persistenceErrorMessage = historyService.persistenceErrorMessage {
                 Label(persistenceErrorMessage, systemImage: "exclamationmark.triangle.fill")
                     .font(.caption)
-                    .foregroundStyle(.red)
+                    .labelStyle(ReadableStatusLabelStyle(tint: .red))
             }
 
             if let archiveStatus {
                 Text(archiveStatus.message)
                     .font(.caption)
-                    .foregroundStyle(archiveStatus.isSuccess ? .green : .red)
+                    .foregroundStyle(.primary)
             }
 
             HStack(spacing: 8) {
@@ -310,7 +310,7 @@ struct ClipboardPrivacySettingsSection: View {
                 systemImage: autoSync.hasStoredPassphrase ? "checkmark.seal" : "exclamationmark.triangle"
             )
             .font(.caption)
-            .foregroundStyle(autoSync.hasStoredPassphrase ? AnyShapeStyle(.secondary) : AnyShapeStyle(.orange))
+            .labelStyle(ReadableStatusLabelStyle(tint: autoSync.hasStoredPassphrase ? .secondary : .orange))
 
             if let lastSyncAt = autoSync.lastSyncAt {
                 VStack(alignment: .leading, spacing: 2) {
@@ -341,7 +341,7 @@ struct ClipboardPrivacySettingsSection: View {
                 HStack(spacing: 8) {
                     Label(L("clipboard.sync.conflicts", conflictCopies.count), systemImage: "doc.on.doc")
                         .font(.caption)
-                        .foregroundStyle(.orange)
+                        .labelStyle(ReadableStatusLabelStyle(tint: .orange))
                     Spacer()
                     Button(L("clipboard.sync.conflicts.reveal")) {
                         NSWorkspace.shared.activateFileViewerSelecting(conflictCopies)
@@ -358,7 +358,7 @@ struct ClipboardPrivacySettingsSection: View {
                     }
                 }
                 .font(.caption)
-                .foregroundStyle(.red)
+                .foregroundStyle(.primary)
             }
 
             Text(L("clipboard.sync.auto.description"))

@@ -291,6 +291,7 @@ struct MenuPanelView: View {
     @State private var appVolumeService = AppVolumeService.shared
     @State private var networkTrafficService = NetworkTrafficService.shared
     @State private var pluginManager = BuiltInPluginManager.shared
+    @State private var menuBarOrganizerService = MenuBarOrganizerService.shared
     @State private var statusMessage: String?
     @State private var statusIsError = false
     @State private var appeared = false
@@ -655,6 +656,10 @@ struct MenuPanelView: View {
             AppVolumeCard(service: appVolumeService) { showPanelSettings(.volume) }
         case .bluetooth: bluetoothCard
         case .cleanup: cleanupTiles
+        case .menuBarOrganizer:
+            MenuBarOrganizerCard(service: menuBarOrganizerService) {
+                showPanelSettings(.menuBarOrganizer)
+            }
         case .clipboard:
             Button {
                 MenuBarStatusItemController.shared.showClipboardHistory(advancingSequentialPaste: false)
@@ -669,7 +674,7 @@ struct MenuPanelView: View {
                        let symbolName = ClipboardRecordingBadge.symbolName(isPaused: clipboardService.isRecordingPaused) {
                         Label(L(labelKey), systemImage: symbolName)
                             .font(.caption2)
-                            .foregroundStyle(.orange)
+                            .labelStyle(ReadableStatusLabelStyle(tint: .orange))
                             .help(L(ClipboardRecordingBadge.hintKey(isPaused: true) ?? labelKey))
                     }
                     Spacer()
@@ -1123,7 +1128,7 @@ struct MenuPanelView: View {
                 }
                 Text(snapshot.vpnConnected ? L("network.vpnOn") : L("network.vpnOff"))
                     .font(.caption2)
-                    .foregroundStyle(snapshot.vpnConnected ? .green : .secondary)
+                    .foregroundStyle(snapshot.vpnConnected ? .primary : .secondary)
             }
         }
         .padding(12)
@@ -1157,7 +1162,7 @@ struct MenuPanelView: View {
             } else {
                 ForEach(apps) { app in
                     HStack(spacing: 8) {
-                        Text(app.appName)
+                        Text(ProviderNeutralAppName.displayName(app.appName, bundleIdentifier: app.identity.bundleIdentifier))
                             .font(.caption.weight(.medium))
                             .lineLimit(1)
                         Spacer(minLength: 4)
@@ -2199,7 +2204,7 @@ struct ClipboardHistoryPopover: View {
                    let symbolName = ClipboardRecordingBadge.symbolName(isPaused: isRecordingPaused) {
                     Label(L(labelKey), systemImage: symbolName)
                         .font(.caption2)
-                        .foregroundStyle(.orange)
+                        .labelStyle(ReadableStatusLabelStyle(tint: .orange))
                         .help(L(ClipboardRecordingBadge.hintKey(isPaused: true) ?? labelKey))
                 }
                 Spacer()
@@ -2273,7 +2278,7 @@ struct ClipboardHistoryPopover: View {
                     systemImage: isSuccess ? "checkmark.circle.fill" : "exclamationmark.triangle.fill"
                 )
                     .font(.caption)
-                    .foregroundStyle(isSuccess ? AnyShapeStyle(.tint) : AnyShapeStyle(.orange))
+                    .labelStyle(ReadableStatusLabelStyle(tint: isSuccess ? .accentColor : .orange))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
@@ -2295,7 +2300,7 @@ struct ClipboardHistoryPopover: View {
                         systemImage: "text.viewfinder"
                     )
                     .font(.caption)
-                    .foregroundStyle(.orange)
+                    .labelStyle(ReadableStatusLabelStyle(tint: .orange))
                     Spacer()
                     Button(L("clipboard.recognition.retry"), action: onRetryRecognition)
                         .controlSize(.small)
@@ -2618,7 +2623,7 @@ struct ClipboardHistoryRow: View {
                     if missingCount > 0 {
                         Text(L("clipboard.filesMissing", missingCount))
                             .font(.caption2)
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(.primary)
                             .lineLimit(1)
                     }
                 }

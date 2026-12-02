@@ -292,7 +292,7 @@ struct NetworkTrafficSettingsView: View {
             Picker(L("traffic.historyApp"), selection: $historyAppID) {
                 Text(L("traffic.filter.all")).tag(String?.none)
                 ForEach(allApps) { app in
-                    Text(app.appName).tag(Optional(app.id))
+                    Text(ProviderNeutralAppName.displayName(app.appName, bundleIdentifier: app.identity.bundleIdentifier)).tag(Optional(app.id))
                 }
             }
             .pickerStyle(.menu)
@@ -361,7 +361,7 @@ struct NetworkTrafficSettingsView: View {
                 }
                 if let vpn = interfaceInfos.first(where: { $0.isVPN }) {
                     Text(L("traffic.vpnValue", vpn.name))
-                        .foregroundStyle(.green)
+                        .foregroundStyle(.primary)
                 }
             }
             .font(.caption2)
@@ -436,7 +436,7 @@ struct NetworkTrafficSettingsView: View {
                 case .denied:
                     HStack(spacing: 8) {
                         Text(L(NetworkTrafficNotificationPermission.denied.titleKey))
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(.primary)
                         Button(L("traffic.notification.openSettings"), action: openNotificationSettings)
                     }
                 case .authorized:
@@ -444,7 +444,7 @@ struct NetworkTrafficSettingsView: View {
                         L(NetworkTrafficNotificationPermission.authorized.titleKey),
                         systemImage: "checkmark.circle.fill"
                     )
-                    .foregroundStyle(.green)
+                    .labelStyle(ReadableStatusLabelStyle(tint: .green))
                 case .notRequested:
                     Text(L(NetworkTrafficNotificationPermission.notRequested.titleKey))
                         .foregroundStyle(.secondary)
@@ -604,7 +604,7 @@ struct NetworkTrafficSettingsView: View {
             if let status = diagnostics.lastFailureStatus {
                 Text(L("traffic.diagnostics.lastFailure", statusTitle(status)))
                     .font(.caption2)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(.primary)
             }
         }
         .padding(10)
@@ -715,7 +715,7 @@ struct NetworkTrafficSettingsView: View {
                 Button { selectedApp = app } label: {
                     HStack(spacing: 8) {
                         appIcon(app).frame(width: 20, height: 20)
-                        Text(app.appName).lineLimit(1)
+                        Text(ProviderNeutralAppName.displayName(app.appName, bundleIdentifier: app.identity.bundleIdentifier)).lineLimit(1)
                         Spacer()
                         Text("↓ \(formattedRate(app.downloadBytesPerSecond))  ↑ \(formattedRate(app.uploadBytesPerSecond))")
                             .font(.caption2)
@@ -848,7 +848,7 @@ struct NetworkTrafficSettingsView: View {
                                     .monospacedDigit()
                                     .foregroundStyle(.tertiary)
                                     .frame(width: 14, alignment: .trailing)
-                                Text(entry.identity.displayName)
+                                Text(ProviderNeutralAppName.displayName(entry.identity.displayName, bundleIdentifier: entry.identity.bundleIdentifier))
                                     .font(.caption2)
                                     .lineLimit(1)
                                 Spacer()
@@ -924,7 +924,7 @@ struct NetworkTrafficSettingsView: View {
                     .frame(width: 24, height: 24)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
-                        Text(app.appName)
+                        Text(ProviderNeutralAppName.displayName(app.appName, bundleIdentifier: app.identity.bundleIdentifier))
                             .font(.body.weight(.medium))
                             .lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -964,7 +964,7 @@ struct NetworkTrafficSettingsView: View {
         HStack(spacing: 12) {
             appIcon(app).frame(width: 36, height: 36)
             VStack(alignment: .leading, spacing: 3) {
-                Text(app.appName).font(.title3.weight(.semibold))
+                Text(ProviderNeutralAppName.displayName(app.appName, bundleIdentifier: app.identity.bundleIdentifier)).font(.title3.weight(.semibold))
                 Text(L(app.identity.kind.titleKey)).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
@@ -1004,10 +1004,10 @@ struct NetworkTrafficSettingsView: View {
     private func processDetails(_ app: NetworkAppTrafficSnapshot) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             if let bundleIdentifier = app.identity.bundleIdentifier {
-                detailLine(L("traffic.bundleID"), bundleIdentifier)
+                detailLine(L("traffic.bundleID"), ProviderNeutralAppName.redactedText(bundleIdentifier))
             }
             if let bundlePath = app.identity.bundlePath {
-                detailLine(L("traffic.path"), bundlePath)
+                detailLine(L("traffic.path"), ProviderNeutralAppName.redactedText(bundlePath))
             }
             if app.processes.isEmpty {
                 Text(L(app.isHistoricalOnly ? "traffic.historicalOnly" : "traffic.noProcessDetails"))
@@ -1019,7 +1019,7 @@ struct NetworkTrafficSettingsView: View {
                     .foregroundStyle(.secondary)
                 ForEach(app.processes) { process in
                     HStack {
-                        Text("\(process.processName) (PID \(process.pid))")
+                        Text("\(ProviderNeutralAppName.displayName(process.processName)) (PID \(process.pid))")
                             .font(.caption2)
                             .lineLimit(1)
                         Spacer()
@@ -1053,7 +1053,7 @@ struct NetworkTrafficSettingsView: View {
             if let error = service.connectionLoadError(for: app.id) {
                 Label(connectionErrorTitle(error), systemImage: "exclamationmark.triangle.fill")
                     .font(.caption2)
-                    .foregroundStyle(.orange)
+                    .labelStyle(ReadableStatusLabelStyle(tint: .orange))
             }
             if service.hasLoadedConnections(for: app.id) {
                 if app.connections.isEmpty {
@@ -1230,7 +1230,7 @@ struct NetworkTrafficSettingsView: View {
             HStack(spacing: 8) {
                 Label(unavailableTitle, systemImage: "exclamationmark.triangle.fill")
                     .font(.caption)
-                    .foregroundStyle(.orange)
+                    .labelStyle(ReadableStatusLabelStyle(tint: .orange))
                 Spacer()
                 Button {
                     Task { @MainActor in

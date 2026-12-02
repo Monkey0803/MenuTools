@@ -25,12 +25,14 @@ enum RightClickItem: String, CaseIterable, Identifiable, Codable, Sendable {
     case copyMarkdownLink
     case checksum
     case verifyChecksum
+    case removeQuarantine
 
     var id: String { rawValue }
     var titleKey: String { "rc.item.\(rawValue)" }
     var subtitleKey: String? {
         switch self {
-        case .newFile, .copyRelativePath, .copyCurrentRelativePath, .copyGitRelativePath, .copyEscapedPath:
+        case .newFile, .copyRelativePath, .copyCurrentRelativePath, .copyGitRelativePath, .copyEscapedPath,
+             .removeQuarantine:
             return "rc.item.\(rawValue).desc"
         default: return nil
         }
@@ -62,6 +64,7 @@ enum RightClickItem: String, CaseIterable, Identifiable, Codable, Sendable {
         case .copyMarkdownLink: return "doc.richtext"
         case .checksum: return "number"
         case .verifyChecksum: return "checkmark.shield"
+        case .removeQuarantine: return "shield.lefthalf.filled"
         }
     }
 
@@ -83,7 +86,8 @@ enum RightClickItem: String, CaseIterable, Identifiable, Codable, Sendable {
     var group: Group {
         switch self {
         case .newFolder, .newFile, .saveClipboard, .openInTerminal, .openWithApp: return .directory
-        case .copyToFolder, .moveToFolder, .undoLastOperation, .batchRename, .checksum, .verifyChecksum: return .file
+        case .copyToFolder, .moveToFolder, .undoLastOperation, .batchRename, .checksum, .verifyChecksum,
+             .removeQuarantine: return .file
         case .copyFilename, .copyFilenameWithoutExtension, .copyAbsolutePath, .copyRelativePath,
              .copyCurrentRelativePath, .copyGitRelativePath, .copyEscapedPath, .copyFileURL, .copyMarkdownLink,
              .copyFileContents, .copyFileInfo, .copyDirectoryListing:
@@ -684,6 +688,23 @@ struct RightClickCommand: Codable, Equatable, Sendable {
 /// 都能伪造一份 JSON 让主进程去执行文件操作（新建/改名/移动/复制），而主进程拿着用户的
 /// 文件权限。这里放一个只有当前用户可读的令牌在载荷里，宿主校验通过才执行。
 enum RightClickChannelSecret {
+    /// 自签名安装时 App Group 往往不可写。扩展可通过仅限此文件的只读沙盒例外，
+    /// 读取宿主在真实用户目录创建的令牌；不能退回各自的容器生成不同令牌。
+    static func sharedBaseDirectory(groupContainer: URL?, groupWritable: Bool, realHome: URL) -> URL {
+        if groupWritable, let groupContainer { return groupContainer }
+        return realHome.appendingPathComponent("Library/Application Support", isDirectory: true)
+    }
+
+    private static func sharedBaseDirectory(fileManager: FileManager = .default) -> URL? {
+        guard let user = getpwuid(getuid()), let home = user.pointee.pw_dir else { return nil }
+        let realHome = URL(fileURLWithPath: String(cString: home), isDirectory: true)
+        let group = RightClickConfigStore.containerDirectory(fileManager: fileManager)
+        return sharedBaseDirectory(
+            groupContainer: group,
+            groupWritable: group.map { RightClickConfigStore.isWritableDirectory($0, fileManager: fileManager) } ?? false,
+            realHome: realHome
+        )
+    }
     static let fileName = "rightclick-channel.secret"
     /// 令牌长度（字节）；写成十六进制后字符数是它的两倍。
     static let tokenByteCount = 32
@@ -729,17 +750,13 @@ enum RightClickChannelSecret {
 
     /// 应用真实数据目录下的令牌（宿主与扩展共用同一份）。
     static func load(fileManager: FileManager = .default) -> String? {
-        load(
-            inBaseDirectory: RightClickConfigStore.resolveBaseDirectory(fileManager: fileManager),
-            fileManager: fileManager
-        )
+        guard let base = sharedBaseDirectory(fileManager: fileManager) else { return nil }
+        return load(inBaseDirectory: base, fileManager: fileManager)
     }
 
     static func loadOrCreate(fileManager: FileManager = .default) -> String? {
-        loadOrCreate(
-            inBaseDirectory: RightClickConfigStore.resolveBaseDirectory(fileManager: fileManager),
-            fileManager: fileManager
-        )
+        guard let base = sharedBaseDirectory(fileManager: fileManager) else { return nil }
+        return loadOrCreate(inBaseDirectory: base, fileManager: fileManager)
     }
 
     /// 常量时间比较，避免通过耗时差异逐字节猜令牌。

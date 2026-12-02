@@ -60,6 +60,7 @@ enum WindowShortcutError: LocalizedError, Equatable {
     case clipboardConflict
     case appVolumeConflict
     case translationConflict
+    case textActionsConflict
     case quickAccessConflict
     case presetConflict(String)
 
@@ -88,6 +89,8 @@ enum WindowShortcutError: LocalizedError, Equatable {
             return L("shortcut.error.conflict", L("settings.tab.volume"))
         case .translationConflict:
             return L("shortcut.error.conflict", L("settings.tab.translation"))
+        case .textActionsConflict:
+            return L("shortcut.error.conflict", L("textAction.title"))
         case .quickAccessConflict:
             return L("shortcut.error.conflict", L("window.title"))
         case let .presetConflict(name):
@@ -402,6 +405,8 @@ final class WindowShortcutService {
             throw WindowShortcutError.clipboardConflict
         case .appVolume:
             throw WindowShortcutError.appVolumeConflict
+        case .textActions:
+            throw WindowShortcutError.textActionsConflict
         case .translation:
             throw WindowShortcutError.translationConflict
         case nil:

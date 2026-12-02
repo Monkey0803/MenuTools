@@ -54,6 +54,10 @@ enum RightClickCommandPolicy {
             }
         case .copyCurrentRelativePath:
             guard command.directoryPath != nil else { throw RightClickCommandError.invalidCommand }
+        case .removeQuarantine:
+            guard command.paths.count == 1,
+                  RightClickQuarantineTarget.isSupportedName(command.paths[0]),
+                  command.optionID == nil else { throw RightClickCommandError.invalidCommand }
         default: break
         }
         if item == .saveClipboard {

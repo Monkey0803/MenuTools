@@ -6,7 +6,7 @@
 
 ![platform](https://img.shields.io/badge/platform-macOS%2026%2B-blue)
 ![swift](https://img.shields.io/badge/Swift-6-orange)
-![license](https://img.shields.io/badge/license-MIT-green)
+![license](https://img.shields.io/badge/license-AGPL--3.0-blue)
 
 ## ✨ 功能
 
@@ -55,10 +55,20 @@
 | 功能 | 说明 |
 |---|---|
 | 🚀 App 快速启动器 | 搜索并启动已安装 App，支持收藏和最近使用排序 |
+| ✍️ 文本操作 | 在功能中心启用后，选中文字自动显示操作栏，或通过自定义快捷键打开；支持文本转换、搜索、脚本和复用现有 AI 配置，结果可预览、复制或替换。首次安装默认关闭，需辅助功能权限。 |
 | 🧩 配置场景 | 工作、演示、夜间三种预设，可手动一键应用 |
-| 🪟 窗口管理 | 60 种布局（含 Loop 式边缘收纳）、边缘吸附与落点预览（含触觉反馈与生长动画）、可选的精细吸附区域、吸附区域动作可自定义、连按同族循环、连按半屏跨显示器、拖出已吸附窗口恢复原尺寸、固定尺寸预设（可绑全局快捷键、快速面板一键套用）、支持按窗口标题过滤与「只作用于首个（主）窗口」的应用规则、多窗口排列、按应用尺寸记忆，以及 `menutools://` 链接触发 |
+| 🪟 窗口管理 | 60 种布局（含跨桌面与左右显示器移动）、边缘吸附与落点预览（含触觉反馈与生长动画）、可选的精细吸附区域、吸附区域动作可自定义、连按同族循环、连按半屏跨显示器、拖出已吸附窗口恢复原尺寸、固定尺寸预设（可绑全局快捷键、快速面板一键套用）、支持按窗口标题过滤与「只作用于首个（主）窗口」的应用规则、多窗口排列、按应用尺寸记忆，以及 `menutools://` 链接触发 |
 | 🌙 专注模式 | 快速切换系统 Focus 状态，并可打开系统专注模式设置 |
 | ⌨️ 场景快捷键 | 为工作、演示、夜间场景录制全局快捷键并触发场景 |
+
+### 菜单栏图标整理（macOS 27）
+| 功能 | 说明 |
+|---|---|
+| 🙈 按 App 隐藏 | macOS 27 的隐藏粒度是一个 App 的全部图标：把不常用的应用设为「隐藏」或「始终隐藏」 |
+| 👁 一键显示 | 面板卡片、可选的菜单栏开关图标、悬停菜单栏空白处、`⌃⌥⌘B` 或 `menutools://menu-bar?action=toggle` 都能临时展开 |
+| ⏱ 自动重新隐藏 | 5/10/30 秒后自动收回；菜单正展开或指针还在菜单栏时顺延 |
+| 🧰 两种隐藏方式 | 优先使用系统「在菜单栏中显示」开关（需要完整磁盘访问）；否则退回私有隐藏断言，并自动转发时钟/电量/Wi‑Fi 的点击 |
+| 🩺 生效自检 | 断言「调用成功但系统不采纳」时（例如自签名构建）会明确提示改用原生开关或 Developer ID 签名 |
 
 ### Finder 右键菜单
 
@@ -70,6 +80,7 @@
 - 常用应用与目录：打开文件或目录，多选复制 / 移动到收藏目录；冲突可保留两者或跳过。
 - 剪贴板保存：文本保存为 TXT / Markdown，图片保存为 PNG。
 - 路径与校验：复制无扩展名文件名、当前目录 / Git 根目录相对路径、Markdown 链接；计算和比对 SHA-256。
+- 下载隔离：单选 `.app`、`.pkg` 或 `.dmg` 时可移除下载隔离标记，每次都需确认。此操作会跳过该下载项的首次安全检查，不能修复真正损坏或被篡改的文件。
 - 右键菜单中的“复制”统一收纳文件名和路径复制；“在终端打开”可选择已安装的终端，也可沿用通用设置中的默认终端。
 - 文件内容与目录：文本或图片内容可直接复制；目录支持列表、树形、Markdown 和 JSON，可设置递归深度、隐藏文件和忽略规则。
 - 文件信息：可复制大小、类型、创建 / 修改时间、权限、图片尺寸和媒体时长，支持纯文本、Markdown 与 JSON。
@@ -151,7 +162,7 @@
 ### 系统信息
 | 功能 | 说明 |
 |---|---|
-| 🌐 网络状态 | 显示 Wi-Fi、网络名称、本机 IP、VPN 状态；公网 IP 和延迟支持按需查询 |
+| 🌐 网络状态 | 显示连接状态、本机 IP、VPN 状态；有权限读取时显示 Wi-Fi 名称，否则显示接口名。公网 IP 和延迟支持按需查询 |
 | 🔋 电池健康 | 显示内置电池健康度、循环次数、当前电量和充电状态；无数据时静默降级 |
 | 🖥 显示器工具 | 显示内置/外接显示器、分辨率和刷新率，可切换系统支持的显示模式 |
 | 💾 存储分析 | 概览磁盘占用，分析 DerivedData、缓存、日志、下载目录与 Xcode Archives / iOS Device Support / Core Simulator 等开发者文件；设置页提供清理建议、大文件列表与勾选式清理，扫描可看进度并取消 |
@@ -228,6 +239,8 @@ cd MenuTools
 | 辅助功能 | 读取和设置前台窗口位置、尺寸 | 窗口管理 |
 | 辅助功能 | 接收全局键盘事件并触发场景 | 场景快捷键、专注模式 |
 | 辅助功能 | 合成 ⌘V 把内容贴回上一个 App | 剪贴板自动粘贴 |
+| 辅助功能 | 读取菜单栏图标，并在断言隐藏期间转发系统图标的点击 | 菜单栏图标整理 |
+| 完整磁盘访问 | 操作系统开关「在菜单栏中显示」，在不影响时钟/电量/Wi‑Fi 点击的前提下隐藏图标 | 菜单栏图标整理 |
 
 若误点拒绝，可在 **系统设置 → 隐私与安全性** 中重新开启。通知被拒绝后在 **系统设置 → 通知 → MenuTools** 重新允许；网络监控设置页会显示当前通知授权状态，并在被拒时提供直达系统设置的入口。静音、防止锁屏、夜览、剪贴板历史记录和清理类功能无需任何权限（剪贴板自动粘贴除外）。
 
@@ -256,6 +269,7 @@ cd MenuTools
 | 配置场景 | 组合应用启动、外观、专注、音频、桌面图标和防止锁屏动作 | 配置场景 |
 | 窗口管理 | Accessibility API 调整窗口位置、尺寸和显示器；NSEvent 全局拖拽监听驱动边缘吸附与落点预览；连按循环、按应用尺寸记忆、布局预设和应用规则持久化；设置页按任务拆成布局/吸附/预设/规则四个子页，布局按形状族分组（默认只展开基础布局）并提供搜索，快速面板同样可搜索 | 窗口管理 |
 | 专注模式 | Control Center 辅助功能脚本，失败时回退到系统设置 | 专注模式 |
+| 菜单栏图标整理 | Accessibility 枚举各进程的 `AXExtrasMenuBar`；系统开关走带容器的 CFPreferences 私有调用，兜底用 MenuBarClientCore 的 assessment mode 断言并转发系统图标点击 | 菜单栏图标整理 |
 | 全局快捷键 | NSEvent 全局/本地键盘监听、快捷键持久化和冲突检测 | 场景快捷键 |
 | 检查更新 | Sparkle 标准更新器 + Ed25519 签名 appcast |
 
@@ -306,11 +320,11 @@ swift Scripts/test_clipboard_autopaste.swift --interactive   # 追加合成 ⌘V
 
 ### 窗口管理验证
 
-窗口布局、拖动吸附与收纳依赖辅助功能 API，可用独立脚本回归：
+窗口布局与拖动吸附依赖辅助功能 API，可用独立脚本回归：
 
 ```bash
 swift Scripts/test_window_management.swift                # 只读检查：权限、多显示器几何、坐标往返、AX 属性可读性
-swift Scripts/test_window_management.swift --interactive   # 追加写入验证：移动前台窗口到左半屏并还原，同时验证 AX 接受越界坐标（收纳能力）
+swift Scripts/test_window_management.swift --interactive   # 追加写入验证：移动前台窗口到左半屏并还原
 ```
 
 拖动吸附与落点预览只在真实拖拽时才会走到，排查时打开诊断日志：
@@ -321,6 +335,18 @@ rm /tmp/menutools-snap-debug        # 关闭（默认不写任何日志）
 ```
 
 注意：CGEvent 合成的鼠标事件在 macOS 26 上不会投递给 `NSEvent` 全局监听，拖拽行为无法脚本化验证，只能手动拖一次。逐项验收步骤见 [`docs/window-management-acceptance.md`](docs/window-management-acceptance.md)。
+
+### 菜单栏图标整理验证
+
+私有接口与 AX 枚举可用独立脚本回归（脚本以终端的 TCC 身份运行，需先给终端授予对应权限）：
+
+```bash
+swift Scripts/test_menu_bar_private_api.swift                 # 私有框架、类与 CFPreferences 符号
+swift Scripts/test_menu_bar_private_api.swift --dump-items    # 各进程的菜单栏图标（需辅助功能）
+swift Scripts/test_menu_bar_private_api.swift --native-states # 系统开关（需完整磁盘访问）
+```
+
+逐项人工验收（隐藏/显示、悬停、快捷键、自动重隐、原生与断言两条路径、停用插件后的恢复）见 [菜单栏图标整理验收清单](docs/menu-bar-organizer-acceptance.md)。
 
 ### 系统监控与音频验证
 
@@ -424,15 +450,24 @@ export SPARKLE_DOWNLOAD_URL_PREFIX="https://your-server/releases/"
 - 部分应用会限制窗口最小尺寸，设置过小的布局（例如六分之一）时窗口可能保持较大尺寸
 - 固定尺寸预设只记录窗口的位置与尺寸，不绑定具体显示器；更换显示器后套用时会被夹取回当前显示器的可用区域
 - 连按半屏跨显示器需要至少两台显示器且默认关闭，可在设置里开启
-- 收纳（把窗口推到屏幕边缘外只留一条边）依赖应用允许窗口越界摆放；少数应用会把窗口夹回屏幕内，此时收纳不会生效（`Scripts/test_window_management.swift --interactive` 可回归这一能力）
+- 左右显示器移动按显示器实际水平位置选择；跨桌面移动依赖 macOS 私有 SkyLight 接口，系统拒绝时会显示错误
 - 网络监控依赖系统 `/usr/bin/nettop` 的进程级采样：只能按进程/App 汇总，无法把同一进程的流量拆到各个远端目标（连接明细只展示当前连接与端点）；网卡筛选走的是 nettop 的接口类别（external、wifi、wired、awdl、expensive、loopback），不是物理网卡名，VPN（utun）等隧道不会单列
 - 网络监控的历史趋势、排名和今日/本月统计来自本机累积采样：刚开启时没有历史数据，需要运行一段时间才会出现；系统大版本升级后若 nettop 输出字段变化，可跑 `Scripts/test_network_traffic.swift` 回归
 - 高流量与月度额度提醒需要通知权限；被拒绝时提醒不会送达，网络监控设置页会显示状态并提供跳转系统设置的按钮
 
+- 菜单栏图标整理只支持 macOS 27：系统的按应用隐藏模型从 27 才开始；macOS 26 上功能页只显示说明，不做任何改动
+- 私有隐藏断言（MenuBarClientCore 的 assessment mode）只在 Developer ID 签名的构建上被系统采纳：自签名构建会显示「断言无效」，此时应使用需要完整磁盘访问的原生开关，或按 `release.sh` 的 developer-id 模式发布
+- 系统开关保存在 `group.com.apple.controlcenter` 的受保护偏好里，格式随系统版本可能变化：读取失败会退回断言并在诊断里给出原因，不会崩溃
+- 菜单栏图标由 MenuBarAgent 统一绘制，macOS 27 不允许逐个拖拽排序，本功能只决定「哪些 App 可见」；多显示器与独立空间以系统行为为准
+- 断言生效期间系统会吞掉时钟/电量/Wi‑Fi 的点击，功能用 CGEvent 转发补偿（约 120ms 空窗）；出现异常时可在设置页关闭「转发系统图标点击」并改用原生开关
+- 快捷键固定为 `⌃⌥⌘B`，不参与全局快捷键冲突检测；被其他 App 占用时设置页会提示注册失败
+
 ## 🙏 鸣谢
 
-- 滚动增强功能的技术思路参考了 [Mos](https://github.com/Caldis/Mos)（复制事件模板改写 pointDelta 直投目标进程、CVDisplayLink 逐帧插值、峰值滤波去起始抖动、buffer/current 缓动模型、加速/转换/禁用修饰键等）。本项目为**独立实现**、未直接复制其源码；Mos 采用 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) 许可，与本项目 MIT 许可不兼容，故仅作思路参考并在此署名致谢。
+- 滚动增强功能的技术思路参考了 [Mos](https://github.com/Caldis/Mos)（复制事件模板改写 pointDelta 直投目标进程、CVDisplayLink 逐帧插值、峰值滤波去起始抖动、buffer/current 缓动模型、加速/转换/禁用修饰键等）。本项目未复制 Mos 源码；Mos 采用 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) 许可，在此署名致谢。
+- 菜单栏图标整理移植自 [Bar27](https://github.com/ATTILA-KRB/bar27)（GPLv3）；其隐藏断言、AX 读取、点击转发与系统开关规则又改编自 [Ice](https://github.com/jordanbaird/Ice) PR #995、[Barometer](https://github.com/mackid1993/Barometer) 与 [Thaw](https://github.com/thaw-app/Thaw)（均 GPLv3）。来源与许可说明见 [NOTICE.md](NOTICE.md)。
+- 文本操作模块移植了 [OpenClip](https://github.com/ganeshmshetty/openclip) 的相关源码；来源、版本和版权声明见 [NOTICE.md](NOTICE.md)。
 
 ## 📄 License
 
-[MIT](LICENSE)
+[AGPL-3.0](LICENSE)。原有 MenuTools 代码的 MIT 版权声明保留在 [LICENSE-MIT.original](LICENSE-MIT.original)，源码移植记录见 [NOTICE.md](NOTICE.md)。

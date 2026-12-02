@@ -145,7 +145,7 @@ struct RuntimeStatusCenterView: View {
                 if entry.conflictCount > 0 {
                     Text(L("runtime.shortcut.conflict", entry.conflictCount))
                         .font(.caption2)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(.primary)
                 }
             }
             // 只读汇总 + 跳转：就地编辑会再造一套绑定逻辑，这里只把用户送到对应设置页。

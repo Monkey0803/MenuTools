@@ -96,6 +96,9 @@ fi
 if [[ -f "THIRD_PARTY_NOTICES.md" ]]; then
     cp "THIRD_PARTY_NOTICES.md" "$APP_BUNDLE/Contents/Resources/"
 fi
+cp "LICENSE" "$APP_BUNDLE/Contents/Resources/LICENSE"
+cp "LICENSE-MIT.original" "$APP_BUNDLE/Contents/Resources/LICENSE-MIT.original"
+cp "NOTICE.md" "$APP_BUNDLE/Contents/Resources/NOTICE.md"
 SPARKLE_LICENSE=".build/artifacts/sparkle/Sparkle/LICENSE"
 if [[ ! -f "$SPARKLE_LICENSE" ]]; then
     echo "错误：未找到 Sparkle LICENSE：$SPARKLE_LICENSE" >&2

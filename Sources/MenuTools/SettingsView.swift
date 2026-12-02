@@ -46,21 +46,18 @@ enum SettingsSidebarVisualPolicy {
     static let usesGlassSelection = true
     /// 导航位置只由选中态表达，避免键盘焦点环造成“双选中”错觉。
     static let showsSystemFocusRing = false
-    static let selectionTintOpacity = 0.28
     static let containerSpacing: CGFloat = 8
 
     static func itemStyle(isSelected: Bool, isHovered: Bool) -> SettingsSidebarItemStyle {
         if isSelected {
             return SettingsSidebarItemStyle(
                 showsGlass: true,
-                tintOpacity: selectionTintOpacity,
                 backgroundOpacity: 0
             )
         }
 
         return SettingsSidebarItemStyle(
             showsGlass: false,
-            tintOpacity: 0,
             backgroundOpacity: isHovered ? 0.07 : 0
         )
     }
@@ -68,7 +65,6 @@ enum SettingsSidebarVisualPolicy {
 
 struct SettingsSidebarItemStyle: Equatable, Sendable {
     let showsGlass: Bool
-    let tintOpacity: Double
     let backgroundOpacity: Double
 }
 
@@ -85,9 +81,11 @@ enum SettingsTab: String, CaseIterable, Hashable, Identifiable {
     case appLaunch
     case screenshot
     case clipboard
+    case textActions
     case translation
     case systemResources
     case systemStorage
+    case menuBarOrganizer
 
     var id: String { rawValue }
 
@@ -105,9 +103,11 @@ enum SettingsTab: String, CaseIterable, Hashable, Identifiable {
         case .appLaunch: return "settings.tab.appLaunch"
         case .screenshot: return "settings.tab.screenshot"
         case .clipboard: return "settings.tab.clipboard"
+        case .textActions: return "textAction.title"
         case .translation: return "settings.tab.translation"
         case .systemResources: return "resource.title"
         case .systemStorage: return "storage.module.title"
+        case .menuBarOrganizer: return "plugin.menu-bar-organizer.title"
         }
     }
 
@@ -125,9 +125,11 @@ enum SettingsTab: String, CaseIterable, Hashable, Identifiable {
         case .appLaunch: return "app.badge"
         case .screenshot: return "camera.viewfinder"
         case .clipboard: return "clipboard"
+        case .textActions: return "text.cursor"
         case .translation: return "character.bubble"
         case .systemResources: return "cpu"
         case .systemStorage: return "internaldrive.fill"
+        case .menuBarOrganizer: return "menubar.rectangle"
         }
     }
 
@@ -143,9 +145,11 @@ enum SettingsTab: String, CaseIterable, Hashable, Identifiable {
         case .appLaunch: return .appLauncher
         case .screenshot: return .screenshot
         case .clipboard: return .clipboard
+        case .textActions: return .textActions
         case .translation: return .translation
         case .systemResources: return .systemResources
         case .systemStorage: return .systemStorage
+        case .menuBarOrganizer: return .menuBarOrganizer
         }
     }
 
@@ -279,6 +283,7 @@ struct SettingsView: View {
                 // 键盘上下键在页面之间移动选中项：对照主面板分类栏的做法
                 //（MenuPanelCategoryBar 有 focusable + onMoveCommand + label）。
                 .focusable()
+                .focusEffectDisabled(!SettingsSidebarVisualPolicy.showsSystemFocusRing)
                 .onMoveCommand { direction in
                     switch direction {
                     case .up: moveSidebarSelection(by: -1)
@@ -442,6 +447,8 @@ struct SettingsView: View {
             SystemResourceSettingsView()
         case .systemStorage:
             SystemStorageSettingsView()
+        case .menuBarOrganizer:
+            MenuBarOrganizerSettingsView()
         case .volume:
             AppVolumeSettingsView()
         case .rightClick:
@@ -458,6 +465,8 @@ struct SettingsView: View {
             ScreenshotSettingsView()
         case .clipboard:
             ClipboardHistorySettingsView()
+        case .textActions:
+            TextActionSettingsView()
         case .translation:
             TranslationSettingsView()
         }
@@ -547,9 +556,7 @@ private struct SettingsSidebarItemSurface: ViewModifier {
         if style.showsGlass {
             content
                 .glassEffect(
-                    .regular
-                        .tint(Color.accentColor.opacity(style.tintOpacity))
-                        .interactive(),
+                    .regular.interactive(),
                     in: .rect(cornerRadius: 10)
                 )
                 .glassEffectID("settings.sidebar.selection", in: glassNamespace)
@@ -642,7 +649,7 @@ struct GeneralSettingsView: View {
                    !selected.isAvailable(enabledPluginIDs: pluginManager.enabledPluginIDs) {
                     Text(L("menubar.metric.unavailable"))
                         .font(.caption)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(.primary)
                 }
                 if let footerKey = MenuBarMetric(rawValue: menuBarMetric)?.footerKey {
                     Text(L(footerKey))
@@ -749,7 +756,26 @@ struct GeneralSettingsView: View {
                 case .startupFailed(let error):
                     Text(L("settings.updateStartupFailed", error))
                         .font(.caption)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(.primary)
+                }
+            }
+
+            Section(L("settings.license.title")) {
+                Text(L("settings.license.notice"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    Button(L("settings.license.open")) {
+                        if let url = Bundle.main.url(forResource: "LICENSE", withExtension: nil) {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
+                    Button(L("settings.license.source")) {
+                        if let url = URL(string: "https://github.com/Monkey0803/MenuTools") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
                 }
             }
 
@@ -772,7 +798,7 @@ struct GeneralSettingsView: View {
                 if let backupStatus {
                     Text(backupStatus.message)
                         .font(.caption)
-                        .foregroundStyle(backupStatus.isSuccess ? .green : .red)
+                        .foregroundStyle(.primary)
                 }
             }
         }

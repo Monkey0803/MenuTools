@@ -151,8 +151,8 @@ final class UserNotificationAppVolumeAlerter: AppVolumeAlerting {
         let content = UNMutableNotificationContent()
         content.sound = .default
         switch event {
-        case let .clipping(appName, _):
-            content.title = L("volume.notification.clipping.title", appName)
+        case let .clipping(appName, appID):
+            content.title = L("volume.notification.clipping.title", ProviderNeutralAppName.displayName(appName, bundleIdentifier: appID))
             content.body = L("volume.notification.clipping.body")
         case let .automation(presetName):
             content.title = L("volume.notification.automation.title", presetName)

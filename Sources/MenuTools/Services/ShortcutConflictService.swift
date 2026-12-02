@@ -15,6 +15,7 @@ enum ShortcutConflictSource: Equatable, Sendable {
     case clipboard
     case appVolume
     case translation
+    case textActions
 }
 
 struct ShortcutConflictContext: Sendable {
@@ -25,6 +26,7 @@ struct ShortcutConflictContext: Sendable {
     let clipboardBinding: GlobalShortcut?
     let appVolumeBinding: GlobalShortcut?
     let translationBinding: GlobalShortcut?
+    let textActionBinding: GlobalShortcut?
     let excludingScene: ScenePreset?
     let excludingWindow: WindowLayout?
     let excludingAppPath: String?
@@ -32,6 +34,7 @@ struct ShortcutConflictContext: Sendable {
     let excludingClipboard: Bool
     let excludingAppVolume: Bool
     let excludingTranslation: Bool
+    let excludingTextActions: Bool
     let windowQuickAccessBinding: GlobalShortcut?
     let excludingWindowQuickAccess: Bool
     /// 窗口预设的快捷键绑定；为 nil 时回落到 `WindowShortcutService.shared`。
@@ -53,6 +56,8 @@ struct ShortcutConflictContext: Sendable {
         excludingAppVolume: Bool,
         translationBinding: GlobalShortcut? = nil,
         excludingTranslation: Bool = false,
+        textActionBinding: GlobalShortcut? = nil,
+        excludingTextActions: Bool = false,
         windowQuickAccessBinding: GlobalShortcut? = nil,
         excludingWindowQuickAccess: Bool = false,
         windowPresetBindings: [WindowPresetShortcut]? = nil,
@@ -65,6 +70,7 @@ struct ShortcutConflictContext: Sendable {
         self.clipboardBinding = clipboardBinding
         self.appVolumeBinding = appVolumeBinding
         self.translationBinding = translationBinding
+        self.textActionBinding = textActionBinding
         self.excludingScene = excludingScene
         self.excludingWindow = excludingWindow
         self.excludingAppPath = excludingAppPath
@@ -72,6 +78,7 @@ struct ShortcutConflictContext: Sendable {
         self.excludingClipboard = excludingClipboard
         self.excludingAppVolume = excludingAppVolume
         self.excludingTranslation = excludingTranslation
+        self.excludingTextActions = excludingTextActions
         self.windowQuickAccessBinding = windowQuickAccessBinding
         self.excludingWindowQuickAccess = excludingWindowQuickAccess
         self.windowPresetBindings = windowPresetBindings
@@ -224,6 +231,10 @@ struct DefaultShortcutConflictChecker: ShortcutConflictChecking {
         let translationBinding = context.translationBinding ?? TranslationShortcutService.shared.binding
         if !context.excludingTranslation, translationBinding == shortcut {
             return .translation
+        }
+        let textActionBinding = context.textActionBinding ?? TextActionService.shared.shortcut
+        if !context.excludingTextActions, textActionBinding == shortcut {
+            return .textActions
         }
         if systemProvider.contains(shortcut) { return .system }
         if externalProbe.contains(shortcut) { return .otherApplication }

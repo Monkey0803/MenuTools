@@ -36,6 +36,7 @@ enum AppShortcutError: LocalizedError, Equatable {
     case clipboardConflict
     case appVolumeConflict
     case translationConflict
+    case textActionsConflict
     case launchFailed(String)
 
     var errorDescription: String? {
@@ -67,6 +68,8 @@ enum AppShortcutError: LocalizedError, Equatable {
             return L("shortcut.error.conflict", L("settings.tab.volume"))
         case .translationConflict:
             return L("shortcut.error.conflict", L("settings.tab.translation"))
+        case .textActionsConflict:
+            return L("shortcut.error.conflict", L("textAction.title"))
         case let .launchFailed(name):
             return L("appShortcut.launchFailed", name)
         }
@@ -201,6 +204,8 @@ final class AppShortcutService {
             throw AppShortcutError.clipboardConflict
         case .appVolume:
             throw AppShortcutError.appVolumeConflict
+        case .textActions:
+            throw AppShortcutError.textActionsConflict
         case .translation:
             throw AppShortcutError.translationConflict
         case let .app(path):
@@ -230,7 +235,9 @@ final class AppShortcutService {
         }
 
         guard launcher.launch(app) else {
-            lastError = AppShortcutError.launchFailed(app.name).localizedDescription
+            lastError = AppShortcutError.launchFailed(
+                ProviderNeutralAppName.displayName(app.name, bundleIdentifier: app.bundleIdentifier)
+            ).localizedDescription
             return
         }
         lastTriggeredPath = path

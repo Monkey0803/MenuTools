@@ -241,7 +241,7 @@ struct PluginCenterView: View {
                    !manifest.requiredPermissions.isEmpty {
                     Text(permissionDescription(manifest.requiredPermissions))
                         .font(.caption2)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(.primary)
                 }
 
                 // 依赖与连锁影响：此前这两条信息在界面上完全不可见，
@@ -258,7 +258,7 @@ struct PluginCenterView: View {
                 if !dependents.isEmpty {
                     Text(L("plugin.dependents", dependencyNames(dependents)))
                         .font(.caption2)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(.primary)
                 }
 
                 // Finder 扩展没法由 App 自行卸载：停用只停止命令处理，系统里仍是启用状态。
@@ -287,7 +287,7 @@ struct PluginCenterView: View {
     private func runtimeBadge(_ state: BuiltInPluginRuntimeState) -> some View {
         if case .failed = state {
             Text(L("plugin.state.failed"))
-                .foregroundStyle(.orange)
+                .foregroundStyle(.primary)
                 .pluginStateBadge()
         }
     }

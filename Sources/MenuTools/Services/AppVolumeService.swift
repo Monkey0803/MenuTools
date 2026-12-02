@@ -145,7 +145,7 @@ enum AppVolumeMenuBarPresenter {
             // 面板展示期间不带 App 名：名字长度会让状态项变宽，而弹窗锚在状态项上。
             // 百分比仍然跟随最响 App 的音量实时变化。
             guard showsAppName else { return outputTitle(volume: loudest.volume) }
-            return "🔊 \(displayName(loudest.name)) \(percent(loudest.volume))"
+            return "🔊 \(displayName(ProviderNeutralAppName.displayName(loudest.name))) \(percent(loudest.volume))"
         }
     }
 
@@ -1711,7 +1711,9 @@ final class AppVolumeService {
     func diagnosticReport() -> String {
         let routeCounts = Dictionary(grouping: sessions, by: \.routeStatus).mapValues(\.count)
         let errorSessions = sessions.compactMap { session in
-            session.errorMessage.map { "\(session.displayName): \($0)" }
+            session.errorMessage.map {
+                "\(ProviderNeutralAppName.displayName(session.displayName, bundleIdentifier: session.rootBundleID)): \($0)"
+            }
         }
         return [
             "MenuTools App Volume Diagnostic",

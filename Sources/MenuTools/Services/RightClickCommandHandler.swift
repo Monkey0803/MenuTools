@@ -244,6 +244,28 @@ enum RightClickCommandHandler {
                 copy(output)
                 showMessage(output, title: L("rc.checksum.copied"))
             }
+        case .removeQuarantine:
+            // 菜单快照可能已过时；确认前和写入前分别在主进程验证实际文件类型。
+            try RightClickQuarantineService.validate(first)
+            let alert = makeAlert(title: L(item.titleKey),
+                message: L("rc.quarantine.confirm", first.lastPathComponent))
+            alert.alertStyle = .warning
+            alert.addButton(withTitle: L("rc.quarantine.remove"))
+            alert.addButton(withTitle: L("rc.button.cancel"))
+            guard alert.runModal() == .alertFirstButtonReturn else { return }
+            let result = try await Task.detached {
+                try RightClickQuarantineService.remove(at: first)
+            }.value
+            if !result.failures.isEmpty {
+                let detail = result.failures.prefix(5).map { "\($0.path): \($0.message)" }.joined(separator: "\n")
+                let key = result.failures.allSatisfy { $0.isPermissionDenied }
+                    ? "rc.quarantine.permissionDenied" : "rc.quarantine.partialFailure"
+                showMessage(L(key, result.removedCount) + "\n\n" + detail,
+                            title: L(item.titleKey), error: true)
+            } else {
+                showMessage(L(result.removedCount == 0 ? "rc.quarantine.noMark" : "rc.quarantine.success"),
+                            title: L(item.titleKey))
+            }
         case .copyFileContents:
             let content = try await Task.detached { try RightClickContentService.readFile(at: first) }.value
             switch content {

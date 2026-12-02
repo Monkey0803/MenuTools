@@ -188,7 +188,7 @@ struct ClipboardHistorySettingsView: View {
         VStack(alignment: .leading, spacing: 14) {
             if let error = historyService.persistenceErrorMessage {
                 Label(error, systemImage: "exclamationmark.triangle")
-                    .foregroundStyle(.orange)
+                    .labelStyle(ReadableStatusLabelStyle(tint: .orange))
             }
             searchField
             historyControls
@@ -207,7 +207,7 @@ struct ClipboardHistorySettingsView: View {
                     systemImage: "text.viewfinder"
                 )
                 .font(.caption)
-                .foregroundStyle(.orange)
+                .labelStyle(ReadableStatusLabelStyle(tint: .orange))
                 Spacer()
                 Button(L("clipboard.recognition.retry")) {
                     historyService.retryFailedImageRecognitions()
@@ -518,7 +518,7 @@ struct ClipboardHistorySettingsView: View {
             }
             Label(L(shortcutService.registrationMode.localizationKey), systemImage: shortcutService.registrationMode == .carbonExclusive ? "checkmark.shield" : "exclamationmark.triangle")
                 .font(.caption)
-                .foregroundStyle(shortcutService.registrationMode == .carbonExclusive ? AnyShapeStyle(.secondary) : AnyShapeStyle(.orange))
+                .labelStyle(ReadableStatusLabelStyle(tint: shortcutService.registrationMode == .carbonExclusive ? .secondary : .orange))
                 .help(L("clipboard.shortcut.status.help"))
         }
         .help(L("clipboard.shortcutDescription"))
@@ -526,7 +526,7 @@ struct ClipboardHistorySettingsView: View {
             if let errorMessage {
                 Text(errorMessage)
                     .font(.caption2)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(.primary)
                     .offset(y: 16)
             }
         }

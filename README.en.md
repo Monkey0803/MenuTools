@@ -6,7 +6,7 @@ A lightweight system toolkit that lives in the macOS menu bar. MenuTools uses th
 
 ![platform](https://img.shields.io/badge/platform-macOS%2026%2B-blue)
 ![swift](https://img.shields.io/badge/Swift-6-orange)
-![license](https://img.shields.io/badge/license-MIT-green)
+![license](https://img.shields.io/badge/license-AGPL--3.0-blue)
 
 ## Features
 
@@ -60,10 +60,21 @@ A lightweight system toolkit that lives in the macOS menu bar. MenuTools uses th
 | Feature | Description |
 |---|---|
 | App Launcher | Search and launch installed apps, with favorites and recent-app ordering. |
+| Text Actions | After enabling the module, show actions near selected text or use a configurable shortcut; transform, search, run user scripts, and use the existing AI configuration. Preview results before copying or replacing text. Disabled by default and requires Accessibility permission. |
 | Scenes | Apply Work, Presentation, or Night presets manually. |
-| Window Management | Use 60 layouts, including Loop-style edge stashing, with edge snapping, drop previews (plus haptics and a grow-in animation), optional finer snap areas with per-area custom actions; dragging a snapped window out restores its previous size; repeat a shortcut to cycle through layouts of the same family or to send the window to the adjacent display; save named presets that store a fixed window size, bind them to global shortcuts, and apply them from the quick-access panel; app rules with a window-title filter and a first/main-window limit, multi-window tiling, and per-app size memory included. |
+| Window Management | Use 60 layouts, including movement between desktops and displays to the left or right, with edge snapping, drop previews (plus haptics and a grow-in animation), optional finer snap areas with per-area custom actions; dragging a snapped window out restores its previous size; repeat a shortcut to cycle through layouts of the same family or to send the window to the adjacent display; save named presets that store a fixed window size, bind them to global shortcuts, and apply them from the quick-access panel; app rules with a window-title filter and a first/main-window limit, multi-window tiling, and per-app size memory included. |
 | Focus | Toggle the system Focus state and open Focus settings. |
 | Global scene shortcuts | Record global shortcuts for Work, Presentation, and Night scenes. |
+
+### Menu Bar Icons (macOS 27)
+
+| Feature | Description |
+|---|---|
+| Per-app hiding | macOS 27 hides a whole app's icons at once: file lesser-used apps under Hidden or Always Hidden. |
+| One-click reveal | Reveal from the panel card, an optional menu bar toggle icon, a hover on an empty area of the menu bar, `⌃⌥⌘B`, or `menutools://menu-bar?action=toggle`. |
+| Automatic re-hide | Hide again after 5, 10, or 30 seconds; deferred while a menu is open or the pointer is still in the menu bar. |
+| Two hiding methods | Uses the system "Show in Menu Bar" switch when Full Disk Access is granted; otherwise falls back to the private hiding assertion and forwards clicks on the clock, battery, and Wi‑Fi icons. |
+| Effectiveness check | When the assertion "succeeds" but the system ignores it (for example a self-signed build) the app says so and points at the native switch or a Developer ID signature. |
 
 ### System Toggles
 
@@ -96,7 +107,7 @@ A lightweight system toolkit that lives in the macOS menu bar. MenuTools uses th
 
 | Feature | Description |
 |---|---|
-| Network Status | Shows Wi-Fi, network name, local IP, and VPN status; public IP and latency are on-demand. |
+| Network Status | Shows connection, local IP, and VPN status; shows the Wi-Fi name when available, otherwise the interface name. Public IP and latency are on-demand. |
 | Battery Health | Shows built-in battery health, cycle count, charge, and charging state; unavailable data degrades silently. |
 | Displays | Shows built-in/external displays and their modes, with supported resolution and refresh-rate switching. |
 | Storage Analysis | Analyzes DerivedData, caches, logs, and Downloads, with confirmation-gated cleanup for safe directories. |
@@ -189,11 +200,11 @@ swift Scripts/test_clipboard_autopaste.swift --interactive   # adds the end-to-e
 
 ### Window Management Verification
 
-Window layouts, drag snapping, and stashing all depend on Accessibility APIs, so a standalone script covers them:
+Window layouts and drag snapping depend on Accessibility APIs, so a standalone script covers them:
 
 ```bash
 swift Scripts/test_window_management.swift                # read-only: permission, multi-display geometry, coordinate round-trip, AX attributes
-swift Scripts/test_window_management.swift --interactive   # adds writes: move the focused window to the left half and restore it, and confirm AX accepts off-screen coordinates (stashing)
+swift Scripts/test_window_management.swift --interactive   # adds writes: move the focused window to the left half and restore it
 ```
 
 Drag snapping and the drop preview only run during a real drag, so turn on the diagnostic log when investigating:
@@ -204,6 +215,18 @@ rm /tmp/menutools-snap-debug        # disable (nothing is logged by default)
 ```
 
 Note: CGEvent-synthesized mouse events are not delivered to `NSEvent` global monitors on macOS 26, so drag behaviour cannot be scripted and has to be verified by hand. A step-by-step checklist lives in [`docs/window-management-acceptance.md`](docs/window-management-acceptance.md).
+
+### Menu Bar Icons Verification
+
+The private interfaces and the Accessibility inventory can be validated with a standalone script. It runs with the terminal's TCC identity, so grant the terminal the permissions it needs:
+
+```bash
+swift Scripts/test_menu_bar_private_api.swift                 # private framework, classes, CFPreferences symbols
+swift Scripts/test_menu_bar_private_api.swift --dump-items    # per-process menu bar icons (Accessibility)
+swift Scripts/test_menu_bar_private_api.swift --native-states # trackedApplications switch (Full Disk Access)
+```
+
+The manual checklist (hide/reveal, hover, shortcut, auto re-hide, native vs assertion paths, restoring everything after disabling the plugin) lives in [menu-bar-organizer-acceptance.md](docs/menu-bar-organizer-acceptance.md).
 
 ### System Monitor and Audio Verification
 
@@ -246,6 +269,8 @@ Some features request permissions the first time they are used:
 | Accessibility | Reads and sets the position and size of the frontmost window. | Window Management |
 | Accessibility | Receives global keyboard events and triggers scenes. | Global scene shortcuts, Focus |
 | Accessibility | Synthesizes ⌘V to paste back into the previous app. | Clipboard auto-paste |
+| Accessibility | Reads menu bar icons and forwards clicks on system icons while the hiding assertion is active. | Menu Bar Icons |
+| Full Disk Access | Operates the system "Show in Menu Bar" switch, hiding icons without breaking clicks on the clock, battery, and Wi‑Fi. | Menu Bar Icons |
 
 If permission was denied, enable it again in **System Settings → Privacy & Security**. If notifications were denied, allow them again under **System Settings → Notifications → MenuTools**; the Network Monitor settings page shows the current authorization state and links straight to System Settings when it is denied. Mute, prevent sleep, Night Shift, clipboard history recording, and cleanup features do not require these permissions (clipboard auto-paste does).
 
@@ -274,6 +299,7 @@ If permission was denied, enable it again in **System Settings → Privacy & Sec
 | Scenes | Composes app launching, appearance, Focus, audio, desktop icons, and prevent-sleep actions |
 | Window Management | Accessibility API for window position, size, and display movement; global NSEvent drag monitoring drives edge snapping and target-frame previews; layout cycling, per-app frame memory, presets, and app rules are persisted; the settings pane splits into Layouts / Snapping / Presets / Rules sub-pages, groups layouts by family (only Basic expanded by default) and offers search, and the quick-access panel is searchable too |
 | Focus | Control Center accessibility script with a System Settings fallback |
+| Menu Bar Icons | Accessibility enumeration of each process's `AXExtrasMenuBar`; the system switch is written through the container-aware private CFPreferences calls, with the MenuBarClientCore assessment-mode assertion and CGEvent click forwarding as a fallback | Menu Bar Icons |
 | Global shortcuts | NSEvent global/local keyboard monitors, persistent bindings, and conflict detection |
 | Update checks | Sparkle standard updater with Ed25519-signed appcast |
 
@@ -363,15 +389,26 @@ export SPARKLE_DOWNLOAD_URL_PREFIX="https://your-server/releases/"
 - Some apps enforce a minimum window size, so very small layouts (such as a sixth of the screen) may leave the window larger than requested.
 - Fixed-size presets store only a position and size, not a specific display; when applied after a display change they are clamped back into the current display's usable area.
 - Repeating a half-screen shortcut to reach the adjacent display requires at least two displays and is off by default; enable it in Settings.
-- Stashing (pushing a window mostly off-screen at an edge) relies on apps accepting off-screen positions; a few apps clamp the window back on screen, in which case stashing has no effect (`Scripts/test_window_management.swift --interactive` covers this capability).
+- Left and right display actions use physical display positions; moving between desktops uses a private macOS SkyLight API and reports an error if the system refuses the move.
 - Network Monitor samples processes through the system `/usr/bin/nettop`, so bytes are aggregated per process/app and cannot be split across remote destinations (connection details only cover the current connections and endpoints). Interface filtering uses nettop interface classes (external, wifi, wired, awdl, expensive, loopback), not physical device names, and VPN (utun) tunnels are not listed separately.
 - History charts, rankings, and today/month totals come from samples accumulated on this Mac: a fresh install has no history until the module has been running for a while. If a major macOS upgrade changes nettop output fields, run `Scripts/test_network_traffic.swift` to validate.
 - High-traffic and monthly-quota alerts require notification permission; when notifications are denied the alerts are silently dropped, and the Network Monitor settings page shows the state with a button that opens System Settings.
 
+- Menu Bar Icons requires macOS 27: the per-app hiding model starts there, so on macOS 26 the settings page only explains the requirement and changes nothing.
+- The private hiding assertion (MenuBarClientCore assessment mode) is only honoured for Developer ID–signed builds: self-signed builds report "assertion ineffective", and the native switch (Full Disk Access) or the `release.sh` developer-id mode should be used instead.
+- The system switch lives in a protected `group.com.apple.controlcenter` preference whose layout may change between system versions; unreadable data falls back to the assertion and is explained in diagnostics instead of crashing.
+- MenuBarAgent draws every icon and macOS 27 does not allow dragging them around, so this feature only decides which apps are visible; multiple displays and separate Spaces follow the system behaviour.
+- While the assertion is active the system swallows clicks on the clock, battery, and Wi‑Fi icons; the feature forwards them through CGEvent (about 120 ms window). If anything misbehaves, turn off "Forward system icon clicks" and use the native switch.
+- The shortcut is fixed at `⌃⌥⌘B` and does not participate in global-shortcut conflict detection; if another app already owns it the settings page reports the failed registration.
+
 ## Acknowledgements
 
-The scrolling enhancement was inspired by the technical approach of [Mos](https://github.com/Caldis/Mos), including event templates, frame-based interpolation, peak filtering, buffer/current easing, and modifier-key controls. MenuTools is an independent implementation and does not copy Mos source code. Mos is licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), which is not compatible with this project's MIT license; it is credited here as a source of technical inspiration only.
+The scrolling enhancement was inspired by the technical approach of [Mos](https://github.com/Caldis/Mos), including event templates, frame-based interpolation, peak filtering, buffer/current easing, and modifier-key controls. MenuTools does not copy Mos source code. Mos is licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) and is credited here as a source of technical inspiration.
+
+Menu Bar Icons is ported from [Bar27](https://github.com/ATTILA-KRB/bar27) (GPLv3); its hiding assertion, Accessibility reads, click forwarding, and system-switch rules are in turn adapted from [Ice](https://github.com/jordanbaird/Ice) PR #995, [Barometer](https://github.com/mackid1993/Barometer), and [Thaw](https://github.com/thaw-app/Thaw) (all GPLv3). See [NOTICE.md](NOTICE.md) for source and licence details.
+
+The text actions module adapts source code from [OpenClip](https://github.com/ganeshmshetty/openclip). See [NOTICE.md](NOTICE.md) for source attribution and revision information.
 
 ## License
 
-[MIT](LICENSE)
+[AGPL-3.0](LICENSE). The original MenuTools MIT copyright and permission notice is retained in [LICENSE-MIT.original](LICENSE-MIT.original); see [NOTICE.md](NOTICE.md) for the imported source record.

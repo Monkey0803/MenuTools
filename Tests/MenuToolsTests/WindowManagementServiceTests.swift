@@ -151,7 +151,7 @@ func windowLayoutPreviewIconsMatchTheirDescriptions() {
     #expect(WindowLayout.centerTwoThirds.iconDescriptor.windowFrame == CGRect(x: 1.0 / 6.0, y: 0, width: 2.0 / 3.0, height: 1))
     #expect(WindowLayout.bottomCenterTwoThirds.iconDescriptor.windowFrame == CGRect(x: 1.0 / 6.0, y: 0.5, width: 2.0 / 3.0, height: 0.5))
 
-    // 收纳会把窗口推出屏幕，用符号表达更准确，也不用担心缩略图画出边界。
+    // 左右显示器动作以方向符号表示。
     #expect(WindowLayout.stashLeft.iconDescriptor.systemSymbol != nil)
     #expect(WindowLayout.stashRight.iconDescriptor.systemSymbol != nil)
 }

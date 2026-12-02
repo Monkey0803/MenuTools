@@ -117,7 +117,7 @@ write_release_notes() {
         echo ""
         echo "- \`$APP_NAME-$VERSION.dmg\`：打开后把 \`$APP_NAME.app\` 拖入「应用程序」"
         echo "- \`$APP_NAME-$VERSION.zip\`：解压后把 \`$APP_NAME.app\` 拖入「应用程序」"
-        echo "- 源码：由 GitHub 按 tag 自动提供（Source code zip / tar.gz）"
+        echo "- 源码（AGPL-3.0）：https://github.com/Monkey0803/MenuTools/tree/v$VERSION；GitHub 同时按 tag 提供 Source code zip / tar.gz"
         echo ""
         echo "## 更新内容"
         echo ""

@@ -46,6 +46,20 @@ func rightClickCommandChecksActionRequirements() throws {
         .init(action: "copyCurrentRelativePath", paths: ["/tmp/a"], directoryPath: "/tmp"), config: .default) == .copyCurrentRelativePath)
 }
 
+@Test("隔离标记命令只接受单个受支持目标且遵守开关")
+func rightClickQuarantineCommandPolicy() throws {
+    for name in ["Tool.app", "Setup.pkg", "Image.dmg"] {
+        let command = RightClickCommand(action: "removeQuarantine", paths: ["/tmp/\(name)"])
+        #expect(try RightClickCommandPolicy.validate(command, config: .default) == .removeQuarantine)
+        #expect(throws: RightClickCommandError.self) { try RightClickCommandPolicy.validate(command, config: .disabled) }
+    }
+    for paths in [["/tmp/readme.txt"], ["/tmp/Tool.app", "/tmp/Setup.pkg"], ["relative/Tool.app"]] {
+        #expect(throws: RightClickCommandError.self) {
+            try RightClickCommandPolicy.validate(.init(action: "removeQuarantine", paths: paths), config: .default)
+        }
+    }
+}
+
 @Test("剪贴板快照识别文本、PNG 图片并排除文件引用")
 @MainActor func rightClickClipboardSnapshotUsesContentType() throws {
     let board = NSPasteboard(name: .init("MenuTools.RightClickTests.\(UUID())"))

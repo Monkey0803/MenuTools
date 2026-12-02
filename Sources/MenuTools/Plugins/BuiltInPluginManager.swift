@@ -6,8 +6,10 @@ enum BuiltInPluginID: String, CaseIterable, Codable, Hashable, Identifiable, Sen
     case systemInsights = "system-insights"
     case systemResources = "system-resources"
     case systemStorage = "system-storage"
+    case menuBarOrganizer = "menu-bar-organizer"
     case networkTraffic = "network-traffic"
     case clipboard
+    case textActions = "text-actions"
     case translation
     case appVolume = "app-volume"
     case screenshot
@@ -70,7 +72,7 @@ struct BuiltInPluginConfiguration: Codable, Equatable, Sendable {
     var orderedPluginIDs: [BuiltInPluginID]
 
     static let defaultConfiguration = BuiltInPluginConfiguration(
-        enabledPluginIDs: BuiltInPluginID.allCases,
+        enabledPluginIDs: BuiltInPluginID.allCases.filter { $0 != .textActions },
         orderedPluginIDs: BuiltInPluginID.allCases
     )
 

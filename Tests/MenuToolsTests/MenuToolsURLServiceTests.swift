@@ -67,3 +67,31 @@ func menuToolsURLKebabHandlesAcronyms() {
     #expect(WindowLayoutURLName.kebab("DNSValue") == "dns-value")
     #expect(WindowLayoutURLName.kebab("already-kebab") == "already-kebab")
 }
+
+@Test("菜单栏整理的深链支持切换、全部显示、隐藏与打开整理页")
+func menuToolsURLParsesMenuBarActions() throws {
+    #expect(MenuToolsURL.action(for: try #require(URL(string: "menutools://menu-bar?action=toggle"))) == .menuBar(.toggle))
+    #expect(MenuToolsURL.action(for: try #require(URL(string: "menutools://menu-bar?action=show-all"))) == .menuBar(.showAll))
+    #expect(MenuToolsURL.action(for: try #require(URL(string: "menutools://menu-bar?action=hide"))) == .menuBar(.hide))
+    // host 与取值大小写不敏感，也接受驼峰写法
+    #expect(MenuToolsURL.action(for: try #require(URL(string: "menutools://menubar?action=ARRANGE"))) == .menuBar(.arrange))
+    #expect(MenuToolsURL.action(for: try #require(URL(string: "menutools://menu-bar?action=showAll"))) == .menuBar(.showAll))
+
+    // 拒绝：缺参数、未知取值
+    #expect(MenuToolsURL.action(for: try #require(URL(string: "menutools://menu-bar"))) == nil)
+    #expect(MenuToolsURL.action(for: try #require(URL(string: "menutools://menu-bar?action=nope"))) == nil)
+
+    // 每个动作都能往返，避免脚本按拼写调用时静默失效
+    for action in MenuBarURLAction.allCases {
+        let name = WindowLayoutURLName.kebab(action.rawValue)
+        #expect(MenuBarURLAction.make(from: name) == action)
+        #expect(MenuBarURLAction.make(from: name.uppercased()) == action)
+    }
+    #expect(MenuBarURLAction.make(from: "") == nil)
+    #expect(MenuBarURLAction.make(from: "  ") == nil)
+}
+
+@Test("设置深链能直接跳到菜单栏图标整理页")
+func menuToolsURLResolvesMenuBarSettingsTab() throws {
+    #expect(MenuToolsURL.action(for: try #require(URL(string: "menutools://settings?tab=menu-bar-organizer"))) == .settings(.menuBarOrganizer))
+}

@@ -162,6 +162,8 @@ enum LocalizationAudit {
         keys.formUnion(ClipboardHistorySettingsTab.allCases.map(\.titleKey))
         keys.formUnion(ClipboardCopyFeedback.allCases.map(\.localizationKey))
         keys.formUnion(ClipboardShortcutRegistrationMode.allCases.map(\.localizationKey))
+        keys.formUnion(TextBuiltinAction.allCases.map(\.titleKey))
+        keys.formUnion(TextCustomActionKind.allCases.map(\.titleKey))
         // 功能中心
         keys.formUnion(BuiltInPluginID.allCases.flatMap {
             ["plugin.\($0.rawValue).title", "plugin.\($0.rawValue).description"]

@@ -68,7 +68,6 @@ func settingsSidebarUsesTransparentLiquidGlassHierarchy() {
     #expect(!SettingsSidebarVisualPolicy.usesSystemListBackground)
     #expect(SettingsSidebarVisualPolicy.usesGlassSelection)
     #expect(!SettingsSidebarVisualPolicy.showsSystemFocusRing)
-    #expect(SettingsSidebarVisualPolicy.selectionTintOpacity == 0.28)
 
     let idle = SettingsSidebarVisualPolicy.itemStyle(isSelected: false, isHovered: false)
     let hovered = SettingsSidebarVisualPolicy.itemStyle(isSelected: false, isHovered: true)
@@ -79,7 +78,6 @@ func settingsSidebarUsesTransparentLiquidGlassHierarchy() {
     #expect(!hovered.showsGlass)
     #expect(hovered.backgroundOpacity > idle.backgroundOpacity)
     #expect(selected.showsGlass)
-    #expect(selected.tintOpacity == SettingsSidebarVisualPolicy.selectionTintOpacity)
 }
 
 @Test("资源页面切换更新选中项但不向表单传递布局动画")

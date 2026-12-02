@@ -19,7 +19,7 @@ struct AccessibilityPermissionNotice: View {
                 HStack(spacing: 8) {
                     Label(L("shortcut.permission"), systemImage: "exclamationmark.triangle.fill")
                         .font(.caption)
-                        .foregroundStyle(.orange)
+                        .labelStyle(ReadableStatusLabelStyle(tint: .orange))
                     Spacer()
                     Button(L("shortcut.openPermission"), action: openSettings)
                         .controlSize(.small)

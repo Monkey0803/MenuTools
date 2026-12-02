@@ -22,6 +22,23 @@ func rightClickBlankDirectoryMenu() {
     #expect(RightClickMenuPolicy.affectedPaths(context: context) == ["/tmp"])
 }
 
+@Test("隔离标记操作仅在单选应用或安装包时显示且默认开启")
+func rightClickQuarantineMenuVisibility() {
+    for name in ["Tool.app", "Setup.pkg", "Image.dmg"] {
+        let context = RightClickMenuContext(directoryPath: "/tmp", selection: [.init(path: "/tmp/\(name)", isDirectory: name.hasSuffix(".app"))], clipboard: .none)
+        #expect(RightClickMenuPolicy.visibleItems(config: .default, context: context).contains(.removeQuarantine))
+        var disabled = RightClickConfig.default
+        disabled.enabled[RightClickItem.removeQuarantine.rawValue] = false
+        #expect(!RightClickMenuPolicy.visibleItems(config: disabled, context: context).contains(.removeQuarantine))
+    }
+    for selection in [[RightClickSelection(path: "/tmp/readme.txt", isDirectory: false)],
+                      [RightClickSelection(path: "/tmp/Tool.app", isDirectory: true), RightClickSelection(path: "/tmp/Setup.pkg", isDirectory: false)],
+                      []] {
+        let context = RightClickMenuContext(directoryPath: "/tmp", selection: selection, clipboard: .none)
+        #expect(!RightClickMenuPolicy.visibleItems(config: .default, context: context).contains(.removeQuarantine))
+    }
+}
+
 @Test("没有目录和选择时隐藏操作菜单")
 func rightClickMissingContextMenu() {
     let context = RightClickMenuContext(directoryPath: nil, selection: [], clipboard: .text)

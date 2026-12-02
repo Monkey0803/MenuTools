@@ -21,6 +21,7 @@ enum TranslationShortcutError: LocalizedError, Equatable {
     case screenshotConflict
     case clipboardConflict
     case appVolumeConflict
+    case textActionsConflict
 
     var errorDescription: String? {
         switch self {
@@ -36,6 +37,7 @@ enum TranslationShortcutError: LocalizedError, Equatable {
         case .screenshotConflict: return L("shortcut.error.screenshotConflict")
         case .clipboardConflict: return L("shortcut.error.conflict", L("settings.tab.clipboard"))
         case .appVolumeConflict: return L("shortcut.error.conflict", L("settings.tab.volume"))
+        case .textActionsConflict: return L("shortcut.error.conflict", L("textAction.title"))
         }
     }
 }
@@ -146,6 +148,7 @@ final class TranslationShortcutService {
         case .screenshot: throw TranslationShortcutError.screenshotConflict
         case .clipboard: throw TranslationShortcutError.clipboardConflict
         case .appVolume: throw TranslationShortcutError.appVolumeConflict
+        case .textActions: throw TranslationShortcutError.textActionsConflict
         case .translation, nil: break
         }
         binding = newBinding

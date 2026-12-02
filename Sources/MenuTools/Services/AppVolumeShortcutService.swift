@@ -95,6 +95,7 @@ enum AppVolumeShortcutError: LocalizedError, Equatable {
     case screenshotConflict
     case clipboardConflict
     case translationConflict
+    case textActionsConflict
     case appVolumeConflict
     case duplicateBinding
 
@@ -125,6 +126,8 @@ enum AppVolumeShortcutError: LocalizedError, Equatable {
             return L("shortcut.error.conflict", L("settings.tab.clipboard"))
         case .translationConflict:
             return L("shortcut.error.conflict", L("settings.tab.translation"))
+        case .textActionsConflict:
+            return L("shortcut.error.conflict", L("textAction.title"))
         case .appVolumeConflict:
             return L("shortcut.error.conflict", L("settings.tab.volume"))
         case .duplicateBinding:
@@ -280,6 +283,8 @@ final class AppVolumeShortcutService {
             throw AppVolumeShortcutError.screenshotConflict
         case .clipboard:
             throw AppVolumeShortcutError.clipboardConflict
+        case .textActions:
+            throw AppVolumeShortcutError.textActionsConflict
         case .translation:
             throw AppVolumeShortcutError.translationConflict
         case .appVolume, nil:

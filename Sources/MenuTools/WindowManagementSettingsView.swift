@@ -417,7 +417,7 @@ struct WindowManagementSettingsView: View {
             sectionHeader("app.badge.checkmark", L("window.manager.applicationRules"))
             if let application = windowService.focusedApplicationInfo() {
                 HStack {
-                    Text(L("window.manager.currentApp", application.name))
+                    Text(L("window.manager.currentApp", ProviderNeutralAppName.displayName(application.name, bundleIdentifier: application.bundleIdentifier)))
                         .lineLimit(1)
                     Picker("", selection: $ruleLayout) {
                         ForEach(WindowLayout.allCases) { layout in
@@ -453,7 +453,7 @@ struct WindowManagementSettingsView: View {
                         get: { rule.isEnabled },
                         set: { windowService.setApplicationRuleEnabled($0, for: rule) }
                     )) {
-                        Text(rule.applicationName)
+                        Text(ProviderNeutralAppName.displayName(rule.applicationName, bundleIdentifier: rule.bundleIdentifier))
                         Text(ruleSummary(rule))
                     }
                     Button { windowService.removeApplicationRule(rule) } label: {
@@ -473,14 +473,14 @@ struct WindowManagementSettingsView: View {
             sectionHeader("nosign", L("window.manager.exclusions"))
             if let application = windowService.focusedApplicationInfo(),
                !windowService.configuration.excludedBundleIdentifiers.contains(application.bundleIdentifier) {
-                Button(L("window.manager.excludeCurrent", application.name)) {
+                Button(L("window.manager.excludeCurrent", ProviderNeutralAppName.displayName(application.name, bundleIdentifier: application.bundleIdentifier))) {
                     windowService.addExcludedApplication(application)
                 }
                 .font(.caption)
             }
             ForEach(windowService.configuration.excludedBundleIdentifiers, id: \.self) { bundleIdentifier in
                 HStack {
-                    Text(bundleIdentifier)
+                    Text(ProviderNeutralAppName.redactedText(bundleIdentifier))
                     Spacer()
                     Button { windowService.removeExcludedApplication(bundleIdentifier) } label: {
                         Image(systemName: "trash")

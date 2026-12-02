@@ -85,12 +85,12 @@ func expansionFollowsSearchAndManualState() {
 
 @Test("搜索时渲染出来的分组都处于展开状态")
 func everyFilteredSectionExpandsWhileSearching() {
-    let titles: (WindowLayout) -> String = { $0 == .stashLeft ? "收纳到左边缘" : $0.rawValue }
-    let sections = WindowLayoutGrouping.sections(query: "收纳", title: titles)
+    let titles: (WindowLayout) -> String = { $0 == .stashLeft ? "移到左侧显示器" : $0.rawValue }
+    let sections = WindowLayoutGrouping.sections(query: "显示器", title: titles)
 
     #expect(!sections.isEmpty)
     for section in sections {
-        #expect(WindowLayoutGrouping.shouldExpand(section.group, query: "收纳", manuallyExpanded: []))
+        #expect(WindowLayoutGrouping.shouldExpand(section.group, query: "显示器", manuallyExpanded: []))
     }
     // 没有命中的分组根本不会被渲染
     #expect(!sections.contains { $0.group == .quarters })

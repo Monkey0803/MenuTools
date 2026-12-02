@@ -87,7 +87,7 @@ struct SystemStorageSettingsView: View {
         if !items.isEmpty {
             Section {
                 Text(L("storage.simulator.warning"))
-                    .font(.caption).foregroundStyle(.orange)
+                    .font(.caption).foregroundStyle(.primary)
                 ForEach(items) { item in
                     HStack {
                         Label(L(item.kind.titleKey), systemImage: item.kind.symbol)
@@ -196,7 +196,7 @@ struct SystemStorageSettingsView: View {
                     if let issue = entry.accessIssue {
                         Text(L(issue.localizedKey))
                             .font(.caption)
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(.primary)
                     }
 
                     HStack(spacing: 10) {

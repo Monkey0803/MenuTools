@@ -85,9 +85,9 @@ struct ScrollSettingsView: View {
             // 开关打开、权限也有、但监听没装上时此前没有任何提示，用户只看到「没效果」。
             Label(L(engineStatus.titleKey), systemImage: engineStatus.symbolName)
                 .font(.caption2)
-                .foregroundStyle(engineStatus.isWarning
-                    ? AnyShapeStyle(.orange)
-                    : (engineStatus == .active ? AnyShapeStyle(.green) : AnyShapeStyle(.secondary)))
+                .labelStyle(ReadableStatusLabelStyle(tint: engineStatus.isWarning
+                    ? .orange
+                    : (engineStatus == .active ? .green : .secondary)))
                 .help(L(engineStatus.titleKey))
             Toggle("", isOn: $enabled)
                 .labelsHidden()

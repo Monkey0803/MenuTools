@@ -14,7 +14,7 @@ enum MenuPanelCategory: String, CaseIterable, Identifiable {
 }
 
 enum MenuPanelFeature: String, CaseIterable, Identifiable {
-    case toggles, resources, storage, cleanup
+    case toggles, resources, storage, cleanup, menuBarOrganizer
     case volume, bluetooth, display, battery
     case network, traffic
     case hero, translation, clipboard, quickActions, scenes, shortcuts, focus
@@ -25,7 +25,7 @@ enum MenuPanelFeature: String, CaseIterable, Identifiable {
 
     var category: MenuPanelCategory {
         switch self {
-        case .toggles, .resources, .storage, .cleanup: .system
+        case .toggles, .resources, .storage, .cleanup, .menuBarOrganizer: .system
         case .volume, .bluetooth, .display, .battery: .devices
         case .network, .traffic: .network
         case .hero, .translation, .clipboard, .quickActions, .scenes, .shortcuts, .focus: .tools
@@ -39,6 +39,7 @@ enum MenuPanelFeature: String, CaseIterable, Identifiable {
         case .resources: "resource.title"
         case .storage: "storage.module.title"
         case .cleanup: "cleanup.derivedData"
+        case .menuBarOrganizer: "plugin.menu-bar-organizer.title"
         case .volume: "volume.title"
         case .bluetooth: "bt.device"
         case .display: "display.title"
@@ -62,6 +63,7 @@ enum MenuPanelFeature: String, CaseIterable, Identifiable {
         case .toggles: [.systemControls]
         case .resources: [.systemResources]
         case .storage, .cleanup: [.systemStorage]
+        case .menuBarOrganizer: [.menuBarOrganizer]
         case .bluetooth, .display, .battery, .network: [.systemInsights]
         case .volume: [.appVolume]
         case .traffic: [.networkTraffic]

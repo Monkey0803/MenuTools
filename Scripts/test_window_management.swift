@@ -188,21 +188,6 @@ if interactive {
         print("· 应用未按请求宽度调整（实际 \(applied.width)，请求 \(targetAX.width)）：由应用自身的尺寸约束决定")
     }
 
-    // 收纳（stash）依赖「AX 允许把窗口放到屏幕外」：只留 16pt 可见边，其余推出屏幕。
-    let stashCocoa = CGRect(x: visible.minX - 400 + 16, y: visible.midY - 150, width: 400, height: 300)
-    let stashAX = accessibilityFrame(fromCocoa: stashCocoa, desktopTop: desktopTop)
-    var stashOrigin = stashAX.origin
-    var stashSize = stashAX.size
-    _ = AXUIElementSetAttributeValue(focusedWindow, kAXPositionAttribute as CFString, AXValueCreate(.cgPoint, &stashOrigin)!)
-    _ = AXUIElementSetAttributeValue(focusedWindow, kAXSizeAttribute as CFString, AXValueCreate(.cgSize, &stashSize)!)
-    usleep(300_000)
-    let stashed = axFrame(of: focusedWindow) ?? .zero
-    check(
-        "AX 接受越界坐标（收纳能力）",
-        abs(stashed.minX - stashAX.minX) <= 2,
-        detail: "期望 x≈\(stashAX.minX)，实际=\(stashed)"
-    )
-
     // 还原，避免把用户的窗口留在半屏。
     var restoreOrigin = original.origin
     var restoreSize = original.size

@@ -283,9 +283,9 @@ struct RightClickToolsView: View {
     private func applicationRow(_ application: RightClickApplication, index: Int) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 3) {
-                Text(application.name)
-                Text(application.path).font(.caption).foregroundStyle(.secondary)
-                    .lineLimit(1).truncationMode(.middle).help(application.path)
+                Text(ProviderNeutralAppName.displayName(application.name, bundleIdentifier: application.bundleIdentifier))
+                Text(ProviderNeutralAppName.redactedText(application.path)).font(.caption).foregroundStyle(.secondary)
+                    .lineLimit(1).truncationMode(.middle).help(ProviderNeutralAppName.redactedText(application.path))
             }
             Spacer()
             Menu {
@@ -404,7 +404,7 @@ private struct RightClickTemplateEditor: View {
             Text(L("rc.settings.templateContent")).font(.caption).foregroundStyle(.secondary)
             TextEditor(text: $template.content).font(.system(.body, design: .monospaced))
                 .frame(minHeight: 220).border(.separator)
-            if let validationError { Text(validationError).foregroundStyle(.red).font(.caption) }
+            if let validationError { Text(validationError).foregroundStyle(.primary).font(.caption) }
             HStack {
                 Spacer()
                 Button(L("rc.button.cancel")) { dismiss() }.keyboardShortcut(.cancelAction)

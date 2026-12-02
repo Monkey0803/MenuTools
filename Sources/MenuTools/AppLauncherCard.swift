@@ -111,7 +111,7 @@ struct AppLauncherCard: View {
                     Image(nsImage: NSWorkspace.shared.icon(forFile: app.path))
                         .resizable()
                         .frame(width: 16, height: 16)
-                    Text(app.name)
+                    Text(ProviderNeutralAppName.displayName(app.name, bundleIdentifier: app.bundleIdentifier))
                         .font(.caption)
                         .lineLimit(1)
                     Spacer()

@@ -48,6 +48,7 @@ swift Scripts/make_icon.swift /tmp/icon/AppIcon.iconset && iconutil -c icns /tmp
 - **Process 调 defaults/killall**：`SystemToggleService` 的隐藏文件读写（写完 killall Finder）与各开关状态读取。
 - **IOKit**：`CaffeinateService`（电源断言防锁屏）、`XcodeCleanerService`（DerivedData 容量统计放 `Task.detached` 后台）。
 - **私有 API（重点，见下）**：`NightShiftService`、`BluetoothBatteryService` 通道 2。
+- **Accessibility + 私有偏好 + CGEventTap**（见下）：`MenuBarOrganizerService`（菜单栏图标整理，仅 macOS 27）。
 
 ### 蓝牙电量三通道合并（本项目最复杂的部分）
 macOS 26 移除了传统电量数据源（IORegistry 电量键全空、IOPowerSources 为空），现行方案：
@@ -59,6 +60,14 @@ macOS 26 移除了传统电量数据源（IORegistry 电量键全空、IOPowerSo
 
 ### 私有 API 模式
 `NightShiftService`：`dlopen` CoreBrightness → `NSClassFromString("CBBlueLightClient")` → `unsafeBitCast(method(for:))` 成 C 函数指针调用；结构体 `BlueLightStatus` 内存布局须与私有头一致。所有私有 API 都带能力检查、失效时静默降级；对应验证脚本在 `Scripts/`。
+
+### 菜单栏图标整理（macOS 27 专属，最复杂的私有 API 组合）
+移植自 [Bar27](https://github.com/ATTILA-KRB/bar27)（GPLv3，见 NOTICE.md）。`MenuBarOrganizerService`（`@MainActor @Observable` 单例）把布局 + 显示状态翻译成隐藏计划，两条后端：
+
+1. **原生开关**（优先）：`MenuBarNativeBackend` 用 `dlopen` 取 `_CFPreferences{Copy,Set,Synchronize}...WithContainer` 读写 `group.com.apple.controlcenter` 的 `trackedApplications`（扁平数组，键 `{"bundle": {"_0": id}}`，只改 `isAllowed`）。需要**完整磁盘访问**；`defaults write` 不会唤醒 MenuBarAgent。写前先记账 `menuBar.native.disallowed.v1`，启动/停用时 `releaseAll()` 修复崩溃残留。
+2. **隐藏断言**（兜底）：`MenuBarAssessmentBackend` `dlopen` `MenuBarClientCore`，用 `MBAssessmentModeConfiguration`/`MBAssessmentModeAssertion` 的 assessment mode 允许名单；**只在 Developer ID 签名下被系统采纳**，自签名会「成功但无效果」，所以应用后 1.5s 用 AX 回读做生效性自检（`assertionStatus == .ineffective` 时先提示改用原生开关/签名，不要假装成功）。断言生效期间系统吞掉时钟/电量/Wi‑Fi 点击，由 `MenuBarClickBridge`（独立线程 CGEventTap，`eventSourceUserData` 标记防递归，撤断言 30ms 后重放、120ms 空窗）转发。
+
+菜单栏项通过各进程的 `AXExtrasMenuBar` 读取（`MenuBarItemInventory`，主线程取 `NSWorkspace` 快照后后台 `concurrentPerform` + 0.25s 消息超时）；菜单栏图标统一由 `MenuBarAgent` 绘制，所以它永不进隐藏名单，`selfBundleID` 同样永不隐藏。macOS 26 上功能整体不启用（`MenuBarCapability` 判定），不 `dlopen`、不装 tap。验证脚本：`Scripts/test_menu_bar_private_api.swift`（以终端 TCC 身份运行）。
 
 ### 更新检查
 `SparkleUpdateService`：基于 Sparkle 标准更新器和 Ed25519 签名 appcast，负责自动检查、下载、签名校验、安装和重启；`AppVersionService` 只提供当前版本显示。发布时由 `release.sh` 调用 Sparkle `generate_appcast`。

@@ -67,13 +67,6 @@ enum WindowLayout: String, CaseIterable, Codable, Hashable, Identifiable, Sendab
 
     var id: String { rawValue }
     var titleKey: String { "window.\(rawValue)" }
-    /// 收纳：把窗口推到屏幕边缘外，只留一条可见边，便于临时让出屏幕空间。
-    var isStash: Bool {
-        switch self {
-        case .stashLeft, .stashRight: return true
-        default: return false
-        }
-    }
     var symbol: String {
         switch self {
         case .leftHalf: return "rectangle.lefthalf.filled"
@@ -123,8 +116,8 @@ enum WindowLayout: String, CaseIterable, Codable, Hashable, Identifiable, Sendab
         case .moveRight: return "arrow.right"
         case .moveUp: return "arrow.up"
         case .moveDown: return "arrow.down"
-        case .stashLeft: return "arrow.left.to.line"
-        case .stashRight: return "arrow.right.to.line"
+        case .stashLeft: return "arrow.left"
+        case .stashRight: return "arrow.right"
         }
     }
 }
@@ -162,7 +155,8 @@ enum WindowLayoutCalculator {
         case .restore,
              .moveNextDisplay, .movePreviousDisplay,
              .moveNextDesktop, .movePreviousDesktop,
-             .moveLeft, .moveRight, .moveUp, .moveDown:
+             .moveLeft, .moveRight, .moveUp, .moveDown,
+             .stashLeft, .stashRight:
             return centered(preferredSize, in: safe)
         case .topHalf:
             return grid(column: 0, columns: 1, row: 0, rows: 2, in: safe, gap: gap)
@@ -242,24 +236,7 @@ enum WindowLayoutCalculator {
             return centeredGrid(widthFraction: 2 / 3, row: 1, rows: 2, in: safe, gap: gap)
         case .centered:
             return centered(preferredSize, in: safe)
-        case .stashLeft:
-            return stashed(preferredSize, in: safe, edgeIsLeading: true)
-        case .stashRight:
-            return stashed(preferredSize, in: safe, edgeIsLeading: false)
         }
-    }
-
-    /// 收纳后仍停留在屏幕内的可见宽度。
-    static let stashVisibleStrip: CGFloat = 16
-
-    private static func stashed(_ size: CGSize, in screen: CGRect, edgeIsLeading: Bool) -> CGRect {
-        let width = min(max(size.width, 1), screen.width)
-        let height = min(max(size.height, 1), screen.height)
-        let x = edgeIsLeading
-            ? screen.minX - width + stashVisibleStrip
-            : screen.maxX - stashVisibleStrip
-        let y = min(max(screen.midY - height / 2, screen.minY), screen.maxY - height)
-        return CGRect(x: x, y: y, width: width, height: height)
     }
 
     private static func grid(column: Int, columns: Int, row: Int, rows: Int, in screen: CGRect, gap: CGFloat) -> CGRect {
@@ -383,7 +360,6 @@ final class WindowManagementService {
     private let snapPreview = WindowSnapPreviewController()
     private var cycleState = WindowLayoutCycleState()
     private var traversalTracker = WindowRepeatTracker()
-    private var stashToggleTracker = WindowRepeatTracker()
     private var globalMouseMonitor: Any?
     private var localMouseMonitor: Any?
     private var mouseDownLocation: CGPoint?
@@ -451,7 +427,6 @@ final class WindowManagementService {
         hideSnapPreview()
         cycleState.reset()
         traversalTracker.reset()
-        stashToggleTracker.reset()
     }
 
     func updateOptions(_ options: WindowManagerOptions) {
@@ -618,10 +593,16 @@ final class WindowManagementService {
             try move(window: window, displayOffset: -1)
             return
         case .moveNextDesktop:
-            postDesktopShortcut(keyCode: 124)
+            try moveToAdjacentDesktop(window: window, offset: 1)
             return
         case .movePreviousDesktop:
-            postDesktopShortcut(keyCode: 123)
+            try moveToAdjacentDesktop(window: window, offset: -1)
+            return
+        case .stashLeft:
+            try moveToDirectionalDisplay(window: window, direction: -1)
+            return
+        case .stashRight:
+            try moveToDirectionalDisplay(window: window, direction: 1)
             return
         case .moveLeft:
             try nudge(window: window, dx: -nudgeDistance, dy: 0)
@@ -641,17 +622,6 @@ final class WindowManagementService {
         let screen = screen(for: window) ?? NSScreen.main?.visibleFrame ?? .zero
         guard !screen.isEmpty else { throw WindowManagementError.operationFailed(L("window.error.noScreen")) }
         let targetKey = cycleTargetKey(processIdentifier: processIdentifier, window: window)
-
-        // 收纳：再次触发同一方向即收回（Loop 式的收纳／收回切换）。
-        if layout.isStash {
-            if stashToggleTracker.isRepeat(layout: layout, targetKey: targetKey),
-               frameMemory.previousFrame(for: bundleIdentifier(for: processIdentifier)) != nil {
-                try restoreFocusedWindowFrame()
-                return
-            }
-        } else {
-            stashToggleTracker.reset()
-        }
 
         let target = resolvedLayout(layout, targetKey: targetKey)
         // 连按半屏布局：把窗口带到相邻显示器再套用同一布局（对标 Rectangle 的跨显示器遍历）。
@@ -1287,7 +1257,11 @@ final class WindowManagementService {
 
     private func screen(for window: AXUIElement) -> CGRect? {
         guard let frame = try? cocoaFrame(of: window) else { return NSScreen.main?.visibleFrame }
-        return NSScreen.screens.first { $0.frame.intersects(frame) }?.visibleFrame
+        let screens = NSScreen.screens
+        guard let index = WindowDisplayNavigation.currentIndex(
+            for: frame, in: screens.map(\.frame)
+        ) else { return NSScreen.main?.visibleFrame }
+        return screens[index].visibleFrame
     }
 
     private func move(window: AXUIElement, displayOffset: Int) throws {
@@ -1334,16 +1308,23 @@ final class WindowManagementService {
         try setFrame(CGRect(origin: targetOrigin, size: current.size), of: window)
     }
 
-    private func postDesktopShortcut(keyCode: CGKeyCode) {
-        guard let source = CGEventSource(stateID: .combinedSessionState),
-              let keyDown = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: true),
-              let keyUp = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: false) else {
-            return
+    private func moveToDirectionalDisplay(window: AXUIElement, direction: Int) throws {
+        let screens = NSScreen.screens
+        guard let current = screen(for: window),
+              let currentIndex = screens.firstIndex(where: { $0.visibleFrame == current }) else {
+            throw WindowManagementError.operationFailed(L("window.error.noScreen"))
         }
-        keyDown.flags = .maskControl
-        keyUp.flags = .maskControl
-        keyDown.post(tap: .cghidEventTap)
-        keyUp.post(tap: .cghidEventTap)
+        guard let index = WindowDisplayNavigation.targetIndex(
+            in: screens.map(\.frame), currentIndex: currentIndex, direction: direction
+        ) else {
+            throw WindowManagementError.operationFailed(L("window.error.noAdjacentDisplay"))
+        }
+        let frame = try cocoaFrame(of: window)
+        try setFrame(WindowDisplayNavigation.frame(frame, centeredIn: screens[index].visibleFrame), of: window)
+    }
+
+    private func moveToAdjacentDesktop(window: AXUIElement, offset: Int) throws {
+        try WindowSpaceController.move(window: window, offset: offset)
     }
 
     /// 方向键挪动距离；按住 Option 时精调。

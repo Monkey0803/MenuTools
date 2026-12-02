@@ -77,7 +77,7 @@ struct GlobalShortcutCard: View {
                 Spacer()
                 Text(!service.isAccessibilityTrusted ? L("shortcut.permission") : (service.isRunning ? L("shortcut.active") : L("shortcut.inactive")))
                     .font(.caption2)
-                    .foregroundStyle(!service.isAccessibilityTrusted ? .orange : (service.isRunning ? .green : .secondary))
+                    .foregroundStyle(service.isRunning && service.isAccessibilityTrusted ? .primary : .secondary)
                 if !service.isAccessibilityTrusted {
                     Button {
                         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {

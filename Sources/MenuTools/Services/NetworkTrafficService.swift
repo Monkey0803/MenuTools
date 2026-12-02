@@ -1815,7 +1815,7 @@ final class UserNotificationNetworkTrafficAlerter: NetworkTrafficAlerting {
 
     func send(app: NetworkAppTrafficSnapshot, threshold: Int64) {
         let content = UNMutableNotificationContent()
-        content.title = L("traffic.notification.title", app.appName)
+        content.title = L("traffic.notification.title", ProviderNeutralAppName.displayName(app.appName, bundleIdentifier: app.identity.bundleIdentifier))
         content.body = L(
             "traffic.notification.body",
             ByteCountFormatter.string(fromByteCount: app.currentBytesPerSecond, countStyle: .binary)

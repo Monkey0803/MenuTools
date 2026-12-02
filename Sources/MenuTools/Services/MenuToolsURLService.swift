@@ -54,6 +54,23 @@ enum WindowLayoutURLName {
     }
 }
 
+/// 菜单栏图标整理的深链动作。
+enum MenuBarURLAction: String, CaseIterable, Equatable, Sendable {
+    case toggle
+    case showAll
+    case hide
+    case arrange
+
+    /// 同时接受 kebab-case（`show-all`）与原始驼峰（`showAll`），大小写不敏感。
+    static func make(from raw: String) -> MenuBarURLAction? {
+        let normalized = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !normalized.isEmpty else { return nil }
+        return allCases.first {
+            WindowLayoutURLName.kebab($0.rawValue) == normalized || $0.rawValue.lowercased() == normalized
+        }
+    }
+}
+
 /// 通过 URL 触发的窗口操作。
 enum MenuToolsURLAction: Equatable {
     case layout(WindowLayout)
@@ -61,6 +78,7 @@ enum MenuToolsURLAction: Equatable {
     case settings(SettingsTab)
     case scene(ScenePreset)
     case quickAction(QuickAction)
+    case menuBar(MenuBarURLAction)
 }
 
 /// `menutools://` 链接解析。
@@ -73,6 +91,7 @@ enum MenuToolsURLAction: Equatable {
 ///     menutools://settings?tab=runtime-status
 ///     menutools://scene?name=demo
 ///     menutools://quick-action?name=lock-screen
+///     menutools://menu-bar?action=toggle   # toggle / show-all / hide / arrange
 enum MenuToolsURL {
     static let scheme = "menutools"
 
@@ -105,6 +124,11 @@ enum MenuToolsURL {
             guard let raw = value("name")?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
                   let scene = ScenePreset(rawValue: raw) else { return nil }
             return .scene(scene)
+        case "menu-bar", "menubar":
+            guard let raw = value("action"), let action = MenuBarURLAction.make(from: raw) else {
+                return nil
+            }
+            return .menuBar(action)
         case "quick-action", "quickaction":
             guard let raw = value("name")?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
                   !raw.isEmpty else { return nil }
@@ -150,8 +174,28 @@ enum MenuToolsURLActionHandler {
                     isSuccess: false
                 )
             }
+        case let .menuBar(command):
+            performMenuBar(command)
         case let .quickAction(action):
             performQuickAction(action)
+        }
+    }
+
+    /// 菜单栏图标整理：与面板卡片、快捷键走同一套服务；插件停用时深链静默忽略。
+    private static func performMenuBar(_ command: MenuBarURLAction) {
+        guard BuiltInPluginManager.shared.isEnabled(.menuBarOrganizer) else { return }
+        let service = MenuBarOrganizerService.shared
+        switch command {
+        case .toggle:
+            service.toggle()
+        case .showAll:
+            service.revealAll()
+        case .hide:
+            service.hideAll()
+        case .arrange:
+            if service.isSupported {
+                MenuBarStatusItemController.shared.showSettings(.menuBarOrganizer)
+            }
         }
     }
 

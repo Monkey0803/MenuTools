@@ -111,7 +111,7 @@ private struct ClipboardFeedbackHUDView: View {
     var body: some View {
         Label(message.text, systemImage: message.systemImage)
             .font(.callout.weight(.medium))
-            .foregroundStyle(message.isSuccess ? AnyShapeStyle(.primary) : AnyShapeStyle(.orange))
+            .labelStyle(ReadableStatusLabelStyle(tint: message.isSuccess ? .accentColor : .orange))
             .padding(.horizontal, 18)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))

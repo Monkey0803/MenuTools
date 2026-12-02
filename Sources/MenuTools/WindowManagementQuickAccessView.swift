@@ -6,11 +6,21 @@ struct WindowManagementQuickAccessView: View {
     @State private var shortcutService = WindowShortcutService.shared
     @State private var errorMessage: String?
     @State private var query = ""
+    @FocusState private var panelHasFocus: Bool
     let dismiss: () -> Void
 
     var body: some View {
         content
-            // Esc 关闭快速面板（此前没有任何键盘退出方式）。
+            .focusable()
+            .focused($panelHasFocus)
+            .focusEffectDisabled()
+            .defaultFocus($panelHasFocus, true)
+            .onAppear {
+                query = ""
+                errorMessage = nil
+                panelHasFocus = true
+            }
+            // 面板内的布局操作不关闭弹窗；Esc 和点击弹窗外部仍可关闭。
             .onExitCommand(perform: dismiss)
     }
 
@@ -23,12 +33,6 @@ struct WindowManagementQuickAccessView: View {
                 Text(L("window.title"))
                     .font(.caption.weight(.semibold))
                 Spacer()
-                if let application = windowService.focusedApplicationInfo() {
-                    Text(application.name)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
             }
 
             Text(L("window.quickAccess.targetHint"))
@@ -98,7 +102,7 @@ struct WindowManagementQuickAccessView: View {
             if let errorMessage {
                 Text(errorMessage)
                     .font(.caption2)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(.primary)
                     .lineLimit(2)
             }
         }
@@ -122,6 +126,10 @@ struct WindowManagementQuickAccessView: View {
             TextField(L("window.manager.layoutSearch"), text: $query)
                 .textFieldStyle(.plain)
                 .font(.caption)
+                .onKeyPress(.escape) {
+                    dismiss()
+                    return .handled
+                }
                 // 此前搜索框回车无效，用户只能点选；现在回车直接套用第一个匹配的布局。
                 .onSubmit {
                     if let first = filteredLayouts.first {
@@ -204,7 +212,7 @@ struct WindowManagementQuickAccessView: View {
         // 快捷键触发时服务已记录外部前台应用；此处不激活 MenuTools。
         do {
             try windowService.apply(layout)
-            dismiss()
+            errorMessage = nil
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -213,7 +221,7 @@ struct WindowManagementQuickAccessView: View {
     private func apply(_ preset: WindowLayoutPreset) {
         do {
             try windowService.apply(preset)
-            dismiss()
+            errorMessage = nil
         } catch {
             errorMessage = error.localizedDescription
         }

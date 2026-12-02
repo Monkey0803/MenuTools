@@ -41,7 +41,7 @@ struct TranslationWindowView: View {
                 } else if let errorMessage = model.errorMessage {
                     Text(errorMessage)
                         .font(.caption)
-                        .foregroundStyle(.red)
+                        .foregroundStyle(.primary)
                         .lineLimit(2)
                 }
                 Spacer()

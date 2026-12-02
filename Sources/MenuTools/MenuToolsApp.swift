@@ -51,6 +51,16 @@ enum SettingsKey {
     static let screenshotHistory = "screenshot.history"
     static let screenshotOCRShortcut = "screenshot.ocrShortcut"
     static let clipboardHistoryLimit = "clipboard.historyLimit"
+    // 菜单栏图标整理（macOS 27）
+    static let menuBarOrganizerLayout = "menuBar.organizer.layout.v1"
+    static let menuBarOrganizerBackend = "menuBar.organizer.backend"
+    static let menuBarOrganizerHoverReveal = "menuBar.organizer.hoverReveal"
+    static let menuBarOrganizerAutoRehide = "menuBar.organizer.autoRehide"
+    static let menuBarOrganizerHotKeyEnabled = "menuBar.organizer.hotKeyEnabled"
+    static let menuBarOrganizerExtraStatusItem = "menuBar.organizer.extraStatusItem"
+    static let menuBarOrganizerConcealSystemItems = "menuBar.organizer.concealSystemItems"
+    static let menuBarOrganizerClickBridge = "menuBar.organizer.clickBridge"
+    static let menuBarNativeDisallowed = "menuBar.native.disallowed.v1"
 }
 
 /// 可选的菜单栏图标（SF Symbols）

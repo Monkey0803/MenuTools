@@ -165,7 +165,7 @@ struct ClipboardSnippetSettingsSection: View {
             if let persistenceErrorMessage = snippetService.persistenceErrorMessage {
                 Label(persistenceErrorMessage, systemImage: "exclamationmark.triangle.fill")
                     .font(.caption)
-                    .foregroundStyle(.red)
+                    .labelStyle(ReadableStatusLabelStyle(tint: .red))
             }
         }
         .padding(14)

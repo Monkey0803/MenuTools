@@ -126,9 +126,9 @@ struct AppLaunchSettingsView: View {
                 HStack(spacing: 10) {
                     appIcon(frontmostApp, size: 32)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(frontmostApp.name)
+                        Text(ProviderNeutralAppName.displayName(frontmostApp.name, bundleIdentifier: frontmostApp.bundleIdentifier))
                             .font(.caption.weight(.semibold))
-                        Text(frontmostApp.path)
+                        Text(ProviderNeutralAppName.redactedText(frontmostApp.path))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
@@ -205,7 +205,7 @@ struct AppLaunchSettingsView: View {
                 HStack(spacing: 9) {
                     appIcon(app, size: 26)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(app.name)
+                        Text(ProviderNeutralAppName.displayName(app.name, bundleIdentifier: app.bundleIdentifier))
                             .font(.caption)
                             .lineLimit(1)
                         Text(shortcutService.binding(for: app)?.displayName ?? L("settings.unset"))
@@ -307,9 +307,9 @@ private struct AppBindingSheet: View {
                     .frame(width: 42, height: 42)
                     .clipShape(.rect(cornerRadius: 9))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(app.name)
+                    Text(ProviderNeutralAppName.displayName(app.name, bundleIdentifier: app.bundleIdentifier))
                         .font(.headline)
-                    Text(app.path)
+                    Text(ProviderNeutralAppName.redactedText(app.path))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -352,7 +352,7 @@ private struct AppBindingSheet: View {
             if let errorMessage {
                 Text(errorMessage)
                     .font(.caption)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(.primary)
             }
 
             HStack {
@@ -444,9 +444,9 @@ private struct AppSelectionSheet: View {
                                         .frame(width: 28, height: 28)
                                         .clipShape(.rect(cornerRadius: 6))
                                     VStack(alignment: .leading, spacing: 1) {
-                                        Text(app.name)
+                                        Text(ProviderNeutralAppName.displayName(app.name, bundleIdentifier: app.bundleIdentifier))
                                             .font(.caption)
-                                        Text(app.path)
+                                        Text(ProviderNeutralAppName.redactedText(app.path))
                                             .font(.caption2)
                                             .foregroundStyle(.secondary)
                                             .lineLimit(1)
