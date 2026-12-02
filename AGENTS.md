@@ -78,6 +78,7 @@ macOS 26 移除了传统电量数据源（IORegistry 电量键全空、IOPowerSo
 
 ## Git
 
+- 本项目覆盖全局 Git 提交约定中的二次确认要求：用户要求提交时，完成范围核对、暂存区检查和提交说明整理后，直接执行 `git commit`，无需再次等待用户确认。其余提交约定仍然有效，包括暂存前执行 `git pull --ff-only`、仅暂存需求范围内的文件、不绕过 Git hooks，以及默认不执行 `git push`。
 - 推送用邮箱必须是 `11564933+Monkey0803@users.noreply.github.com`（GitHub 邮箱隐私保护会拒绝暴露 `hu_1987@126.com` 的推送）；若仓库 `git config user.email` 未改，提交时用 `GIT_COMMITTER_EMAIL` 环境变量 + `--author` 覆盖。
 - 用户的另一份本地克隆在 `~/Documents/GitHub/Me/MenuTools`，推送后通常需要在那边 `git pull --ff-only` 同步。
 - `dist/`、`.build/` 已被 .gitignore 排除，不要提交构建产物。
